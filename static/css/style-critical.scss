@@ -40,7 +40,7 @@ critical-css.tpl
   margin: 0;
   line-height: 1.2;
   text-align: center;
-  text-shadow: 0 1px 10px rgba(0,0,0,.5);
+  text-shadow: -1px -1px 1px rgba(0,0,0,.7), 1px -1px 1px rgba(0,0,0,.7), -1px 1px 1px rgba(0,0,0,.7), 1px 1px 1px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.45);
   background: none;
   padding: 0;
   width: auto;
@@ -60,6 +60,8 @@ critical-css.tpl
   padding: 12px 36px !important;
   border: 1.5px solid rgba(255,255,255,.8) !important;
   border-radius: 4px !important;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25);
+  text-shadow: -1px -1px 1px rgba(0,0,0,.7), 1px -1px 1px rgba(0,0,0,.7), -1px 1px 1px rgba(0,0,0,.7), 1px 1px 1px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.45);
   color: #fff !important;
   font-size: .82rem !important;
   font-weight: 400 !important;
