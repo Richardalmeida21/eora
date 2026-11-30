@@ -47,7 +47,7 @@ test('server output provides a translated, encoded composer link only on product
     const html = render();
     const href = html.match(/href="([^"]+)"/);
     assert.ok(href, 'product details render a real anchor before JavaScript');
-    assert.equal(message(href[1]), 'Olá! Eu gostaria de mais informações sobre: MAXI VÉRTICE & Prata - https://eora.test/produtos/maxi/');
+    assert.equal(message(href[1]), 'Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: MAXI VÉRTICE & Prata\n\nhttps://eora.test/produtos/maxi/');
     assert.equal(render({}, {template: 'home'}).trim(), '');
     assert.equal(render({}, {home_main_product: true}).trim(), '');
     assert.equal(render({}, {quickshop: true}).trim(), '');
@@ -65,7 +65,7 @@ test('native desktop and mobile activation opens composer without purchase or su
             await page.keyboard.press('Enter');
             const popup = await popupPromise;
             await popup.waitForLoadState();
-            assert.equal(message(popup.url()), 'Olá! Eu gostaria de mais informações sobre: MAXI VÉRTICE & Prata - https://eora.test/produtos/maxi/?vi=123');
+            assert.equal(message(popup.url()), 'Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: MAXI VÉRTICE & Prata\n\nhttps://eora.test/produtos/maxi/?vi=123');
             assert.deepEqual(await page.evaluate(() => [window.cartCalls, window.chegueiCalls, window.submits]), [0, 0, 0]);
             assert.equal(requests.length, 1);
             assert.equal(await link.getAttribute('target'), '_blank');
@@ -104,7 +104,7 @@ test('Maxi, Hobo and Vértice stockout clones keep WhatsApp independent of Chegu
             const popupPromise = page.waitForEvent('popup');
             await page.locator('.eora-product-wrap .js-product-whatsapp').click();
             const popup = await popupPromise; await popup.waitForLoadState();
-            assert.equal(message(popup.url()), 'Olá! Eu gostaria de mais informações sobre: ' + name + ' - https://eora.test/produtos/maxi/?vi=123');
+            assert.equal(message(popup.url()), 'Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: ' + name + '\n\nhttps://eora.test/produtos/maxi/?vi=123');
             assert.deepEqual(await page.evaluate(() => [window.cartCalls, window.chegueiCalls, window.submits]), [0, 0, 0]);
             await page.close(); await popup.close();
         }
@@ -133,10 +133,10 @@ test('cloned forms and reference swaps use scoped current identity, preserving n
             return {href: el.href, allowed};
         });
         assert.equal(result.allowed, true);
-        assert.equal(message(result.href), 'Olá! Eu gostaria de mais informações sobre: HOBO <Especial> - https://eora.test/produtos/hobo/?variant=456');
+        assert.equal(message(result.href), 'Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: HOBO <Especial>\n\nhttps://eora.test/produtos/hobo/?variant=456');
         await page.evaluate(() => history.replaceState(null, '', '/produtos/hobo/?variant=789&gclid=tracking&theme_preview=1'));
         await link.dispatchEvent('pointerdown');
-        assert.equal(message(await link.getAttribute('href')), 'Olá! Eu gostaria de mais informações sobre: HOBO <Especial> - https://eora.test/produtos/hobo/?variant=789');
+        assert.equal(message(await link.getAttribute('href')), 'Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: HOBO <Especial>\n\nhttps://eora.test/produtos/hobo/?variant=789');
         // Re-running the globally included asset must remain harmless.
         await page.addScriptTag({content: source});
         assert.equal(await page.locator('.eora-product-wrap .js-product-whatsapp').count(), 1);
