@@ -35,7 +35,7 @@
         var name = ((title && title.textContent) || link.getAttribute('data-product-name') || '').trim();
         var url = productUrl(link);
         if (!name || !url) return;
-        link.href = 'https://wa.me/5519999285508?text=' + encodeURIComponent('Olá! Eu gostaria de mais informações sobre: ' + name + ' - ' + url);
+        link.href = 'https://wa.me/5519999285508?text=' + encodeURIComponent('Olá! Tenho interesse neste modelo e gostaria de conhecer melhor a peça: ' + name + '\n\n' + url);
     }
 
     function updateFromEvent(event) {
