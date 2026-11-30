@@ -230,7 +230,7 @@
 			{% if so_show and so_button %}
 				<div class="slider-overlay-content{% if so_link %} slider-overlay-has-link{% endif %}">
 					{% if so_link %}<a href="{{ so_link | setting_url }}" class="slider-overlay-link">{% endif %}
-					{% if so_text %}<span class="slider-overlay-text">{{ so_text }}</span>{% endif %}
+					{% if so_text %}<span class="slider-overlay-text">{{ so_text | replace({'VERAO': 'VERÃO', 'Verao': 'Verão', 'verao': 'verão'}) }}</span>{% endif %}
 					<span class="slider-overlay-button">{{ so_button }}</span>
 					{% if so_link %}</a>{% endif %}
 				</div>
