@@ -514,7 +514,7 @@
 	<div class="copyright d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between w-100" style="gap:32px;">
 		<div class="copyright-address">
 			<div class="text-left opacity-50 font-small" style="margin-bottom: 6px; color: var(--neutral-white, #FFF); font-family: 'Hanken Grotesk'; font-size: 12px; font-style: normal; font-weight: 400; line-height: normal; white-space: normal; overflow-wrap: anywhere;">
-				© 2025, Eora Brand SA. CNPJ: 51.595.087/0001-28. Todos os direitos reservados.
+				© 2027, Eora Brand SA. CNPJ: 51.595.087/0001-28. Todos os direitos reservados.
 			</div>
 			<div class="text-left opacity-50 font-small" style="color: var(--neutral-white, #FFF); font-family: 'Hanken Grotesk'; font-size: 12px; font-style: normal; font-weight: 400; line-height: normal; white-space: normal; overflow-wrap: anywhere;">
 				Rua Líbero Badaró, 101, Segundo Andar, Centro Histórico de São Paulo, Cep 01011-100
