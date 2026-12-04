@@ -280,7 +280,7 @@
             var macro = byId.get(id);
             return macro ? products.filter(function (product) {
                 return macro.dataset.bsType ? productType(product) === macro.dataset.bsType : product.tags.indexOf(normalize(macro.dataset.bsTag)) !== -1;
-            }) : filterTagSource ? products.filter(function (product) { return categoryProductIds.has(product.card.dataset.beProduct); }) : products;
+            }) : filterTagSource && !tagSource ? products.filter(function (product) { return categoryProductIds.has(product.card.dataset.beProduct); }) : products;
         }
         function productType(product) {
             if (product.tags.indexOf('bolsa') !== -1 || /^bolsa\b/i.test(product.card.dataset.beName)) return 'bag';
