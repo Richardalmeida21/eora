@@ -28,11 +28,14 @@
         }).map(function (template) { return [template.dataset.bsCommunityTemplate, template]; }));
         var seen = new Set();
         var products = [];
+        var categoryProductIds = new Set();
         var categoryBase = new URL(root.dataset.bsCategoryUrl, window.location.href);
         var configuredSource = root.dataset.bsCategoryUrl;
         var tagSource = root.hasAttribute('data-bs-search-tags') && (!configuredSource || root.getAttribute('data-bs-search-tags') === 'always');
-        var sourceTags = tagSource ? macros.map(function (m) { return normalize(m.dataset.bsTag); }) : [];
-        function tagUrl(tag) { var u = new URL(root.dataset.bsSearchUrl || '/search/', window.location.href); u.searchParams.set('q', '"' + tag + '"'); u.searchParams.set('campaign10_feed', '1'); return u; }
+        var filterTagSource = root.hasAttribute('data-bs-filter-search-tags');
+        var searchFeedParam = filterTagSource ? 'marcela_feed' : 'campaign10_feed';
+        var sourceTags = tagSource || filterTagSource ? macros.map(function (m) { return normalize(m.dataset.bsTag); }) : [];
+        function tagUrl(tag) { var u = new URL(root.dataset.bsSearchUrl || '/search/', window.location.href); u.searchParams.set('q', '"' + tag + '"'); u.searchParams.set(searchFeedParam, '1'); return u; }
         var tagQueue = sourceTags.map(tagUrl);
         if (tagSource && tagQueue.length) configuredSource = tagQueue[0].href;
         var nextUrl = tagSource ? (tagQueue.shift() || null) : configuredSource && categoryBase.origin === window.location.origin ? new URL(categoryBase) : null;
@@ -69,14 +72,16 @@
             // A paginacao das tags pertence a busca na origem atual, mesmo que
             // o link de categoria configurado use outro host (por exemplo www).
             var url = new URL(value, tagSource ? new URL(root.dataset.bsSearchUrl || '/search/', window.location.href) : categoryBase);
-            if (tagSource) {
+            var searchBase = new URL(root.dataset.bsSearchUrl || '/search/', window.location.href);
+            var isFilterSearch = filterTagSource && (url.pathname.replace(/\/+$/, '') === searchBase.pathname.replace(/\/+$/, '') || url.pathname.indexOf(searchBase.pathname.replace(/\/+$/, '') + '/page/') === 0);
+            if (tagSource || isFilterSearch) {
                 var base = new URL(root.dataset.bsSearchUrl || '/search/', window.location.href);
                 var tag = (url.searchParams.get('q') || '').replace(/^"|"$/g, '');
                 var basePath = base.pathname.replace(/\/+$/, '');
                 var searchPath = url.pathname.replace(/\/+$/, '');
                 var isPage = searchPath.indexOf(basePath + '/page/') === 0 && /^[1-9]\d*$/.test(searchPath.slice((basePath + '/page/').length));
                 if (url.origin !== base.origin || (searchPath !== basePath && !isPage) || sourceTags.indexOf(normalize(tag)) === -1) throw new Error('Invalid campaign tag URL');
-                url.searchParams.set('campaign10_feed', '1'); return url;
+                url.searchParams.set(searchFeedParam, '1'); return url;
             }
             var basePath = categoryBase.pathname.replace(/\/+$/, '');
             var path = url.pathname.replace(/\/+$/, '');
@@ -85,13 +90,14 @@
             if (preview) url.searchParams.set('preview', preview);
             return url;
         }
-        function appendProducts(feed) {
+        function appendProducts(feed, fromCategory) {
             all('[data-be-product]', feed.content || feed).forEach(function (card) {
+                if (fromCategory) categoryProductIds.add(card.dataset.beProduct);
                 if (seen.has(card.dataset.beProduct)) return;
                 seen.add(card.dataset.beProduct);
                 var tags;
                 try { tags = JSON.parse(card.dataset.beTags); } catch (_) { tags = []; }
-                if (tagSource && (!Array.isArray(tags) || !tags.some(function (tag) { return sourceTags.indexOf(normalize(tag)) !== -1; }))) return;
+                if ((tagSource || (filterTagSource && !fromCategory)) && (!Array.isArray(tags) || !tags.some(function (tag) { return sourceTags.indexOf(normalize(tag)) !== -1; }))) return;
                 products.push({card: card, tags: Array.isArray(tags) ? tags.map(normalize) : [], price: Number(card.dataset.bePrice), order: products.length});
             });
         }
@@ -150,10 +156,10 @@
                         following = checkedCategoryUrl(feed.dataset.next);
                         if (following.href === url.href || visited.has(following.href)) throw new Error('Repeated category page');
                     }
-                    if (!following && tagSource && tagQueue.length) following = checkedCategoryUrl(tagQueue.shift());
+                    if (!following && (tagSource || filterTagSource) && tagQueue.length) following = checkedCategoryUrl(tagQueue.shift());
                     // Começa a próxima requisição antes de montar os cards atuais.
                     pending = following ? requestCategoryPage(following) : null;
-                    appendProducts(feed);
+                    appendProducts(feed, filterTagSource && !url.searchParams.has(searchFeedParam));
                     visited.add(url.href); nextUrl = following;
                     render();
                 }
@@ -274,7 +280,7 @@
             var macro = byId.get(id);
             return macro ? products.filter(function (product) {
                 return macro.dataset.bsType ? productType(product) === macro.dataset.bsType : product.tags.indexOf(normalize(macro.dataset.bsTag)) !== -1;
-            }) : products;
+            }) : filterTagSource ? products.filter(function (product) { return categoryProductIds.has(product.card.dataset.beProduct); }) : products;
         }
         function productType(product) {
             if (product.tags.indexOf('bolsa') !== -1 || /^bolsa\b/i.test(product.card.dataset.beName)) return 'bag';

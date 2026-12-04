@@ -6,9 +6,9 @@
 
 {% if params.eora_model_feed == '1' %}
     {% include 'snipplets/product/product-variant-feed.tpl' %}
-{% elseif params.eora_preorder == '1' and params.be_feed != '4' and params.oe_feed != '4' and params.campaign10_feed != '1' %}
+{% elseif params.eora_preorder == '1' and params.be_feed != '4' and params.oe_feed != '4' and params.campaign10_feed != '1' and params.marcela_feed != '1' %}
     {% include 'snipplets/pre-venda.tpl' %}
-{% elseif params.be_feed != '4' and params.oe_feed != '4' and params.campaign10_feed != '1' %}
+{% elseif params.be_feed != '4' and params.oe_feed != '4' and params.campaign10_feed != '1' and params.marcela_feed != '1' %}
 {% embed "snipplets/page-header.tpl" with { breadcrumbs: false, container_fluid: true } %}
 	{% block page_header_text %}
 		{% if products %}
@@ -58,5 +58,18 @@
             {% include 'snipplets/bolsas-eora/product-card.tpl' with {be_product_image_limit: 3, be_product_variants_enabled: true, be_product_high_quality: true} %}
         {% endfor %}
     </template>
+    {% endif %}
+{% endif %}
+
+{# Filtros visuais da Marcela usam as tags configuradas, independentemente da categoria de Todos. #}
+{% if params.marcela_feed == '1' %}
+    {% set marcela_tag_match = false %}
+    {% for i in 1..15 %}
+        {% set mf_prefix = 'marcela_category_' ~ i %}
+        {% set mf_tag = attribute(settings, mf_prefix ~ '_tag') | default('') | trim %}
+        {% if attribute(settings, mf_prefix ~ '_enabled') and mf_tag and query == '"' ~ mf_tag ~ '"' %}{% set marcela_tag_match = true %}{% endif %}
+    {% endfor %}
+    {% if marcela_tag_match %}
+        {% include 'snipplets/best-sellers/category-feed.tpl' with {params: {bs_category_feed: '1'}} %}
     {% endif %}
 {% endif %}
