@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{{ 'css/bolsas-eora.css' | static_url }}?v=20261127-2">
 <link rel="stylesheet" href="{{ 'css/best-sellers-eora.css' | static_url }}?v=20261029-1">
 <style>.campaign10-page .campaign10-hero{margin: -28px calc(-1 * clamp(12px, 3vw, 48px)) 28px}.campaign10-page .campaign10-hero img{width:100%;height:auto;display:block}@media(max-width:767px){.campaign10-page .campaign10-hero{margin-top:-20px}}</style>
-<main class="be-page bs-page campaign10-page" data-bs-page data-bs-search-tags="always" data-bs-search-url="{{ store.search_url | escape }}" data-bs-catalog-title="Todos os produtos" data-bs-loading-label="Carregando produtos da coleção…" data-bs-error-label="Não foi possível carregar os produtos da coleção. Tente novamente." data-bs-category-url="{{ campaign_page_10_category_url | escape }}">
+<main class="be-page bs-page campaign10-page" data-bs-page data-bs-search-tags data-bs-category-sort="user" data-bs-search-url="{{ store.search_url | escape }}" data-bs-catalog-title="Todos os produtos" data-bs-loading-label="Carregando produtos da coleção…" data-bs-error-label="Não foi possível carregar os produtos da coleção. Tente novamente." data-bs-category-url="{{ campaign_page_10_category_url | escape }}">
     {% if settings.campaign_page_10_catalog_banner_enabled %}
         {% for banner in settings.campaign_page_10_catalog_banner | slice(0,1) %}
             {% if banner.image %}
@@ -66,4 +66,4 @@
 </main>
 <script src="{{ 'js/bolsas-eora-filters.js' | static_url }}?v=20260930-1" defer></script>
 <script src="{{ 'js/oculos-eora-filters.js' | static_url }}?v=20260930-1" defer></script>
-<script src="{{ 'js/best-sellers-eora.js' | static_url }}?v=20261128-c10-1" defer></script>
+<script src="{{ 'js/best-sellers-eora.js' | static_url }}?v=20261204-c10-category-2" defer></script>

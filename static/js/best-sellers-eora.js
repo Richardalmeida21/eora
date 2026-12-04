@@ -29,7 +29,15 @@
         var seen = new Set();
         var products = [];
         var categoryProductIds = new Set();
-        var categoryBase = new URL(root.dataset.bsCategoryUrl, window.location.href);
+        function storeUrl(value, base) {
+            var url = new URL(value, base);
+            var current = new URL(window.location.href);
+            // O dominio da loja com e sem www e a mesma fonte de catalogo.
+            if (url.protocol === current.protocol && url.port === current.port && url.hostname.replace(/^www\./, '') === current.hostname.replace(/^www\./, '')) url.hostname = current.hostname;
+            return url;
+        }
+        var categoryBase = storeUrl(root.dataset.bsCategoryUrl, window.location.href);
+        if (root.dataset.bsCategorySort) categoryBase.searchParams.set('sort_by', root.dataset.bsCategorySort);
         var configuredSource = root.dataset.bsCategoryUrl;
         var tagSource = root.hasAttribute('data-bs-search-tags') && (!configuredSource || root.getAttribute('data-bs-search-tags') === 'always');
         var filterTagSource = root.hasAttribute('data-bs-filter-search-tags');
@@ -71,7 +79,7 @@
         function checkedCategoryUrl(value) {
             // A paginacao das tags pertence a busca na origem atual, mesmo que
             // o link de categoria configurado use outro host (por exemplo www).
-            var url = new URL(value, tagSource ? new URL(root.dataset.bsSearchUrl || '/search/', window.location.href) : categoryBase);
+            var url = storeUrl(value, tagSource ? new URL(root.dataset.bsSearchUrl || '/search/', window.location.href) : categoryBase);
             var searchBase = new URL(root.dataset.bsSearchUrl || '/search/', window.location.href);
             var isFilterSearch = filterTagSource && (url.pathname.replace(/\/+$/, '') === searchBase.pathname.replace(/\/+$/, '') || url.pathname.indexOf(searchBase.pathname.replace(/\/+$/, '') + '/page/') === 0);
             if (tagSource || isFilterSearch) {
@@ -87,6 +95,7 @@
             var path = url.pathname.replace(/\/+$/, '');
             if (url.origin !== categoryBase.origin || (path !== basePath && !(path.indexOf(basePath + '/page/') === 0 && /^[1-9]\d*$/.test(path.slice((basePath + '/page/').length))))) throw new Error('Invalid Best Sellers category URL');
             url.searchParams.set('bs_category_feed', '1');
+            if (root.dataset.bsCategorySort) url.searchParams.set('sort_by', root.dataset.bsCategorySort);
             if (preview) url.searchParams.set('preview', preview);
             return url;
         }

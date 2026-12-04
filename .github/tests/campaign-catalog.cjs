@@ -45,7 +45,7 @@ test('banner e painel de filtros podem ser desativados',()=>{
 });
 function card(id,tag){return '<article data-be-product="'+id+'" data-be-name="Produto '+id+'" data-be-price="10000" data-be-tags=\x27'+JSON.stringify([tag])+'\x27>Produto '+id+'</article>';}
 async function until(fn){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,10));}throw Error('Tempo limite');}
-async function setup(category='/verao-produtos/',fail=false,paginate=false){
+async function setup(category='',fail=false,paginate=false){
  const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  const dom=new JSDOM(render({campaign_page_10_catalog_url:category,campaign_page_10_filters_enabled:false}),{url:'https://eora.test/verao/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
  const w=dom.window,d=w.document,calls=[];w.matchMedia=()=>({matches:false,addEventListener(){}});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollTo=function(){};
@@ -54,7 +54,7 @@ async function setup(category='/verao-produtos/',fail=false,paginate=false){
  d.dispatchEvent(new w.Event('DOMContentLoaded'));
  return {w,d,calls,errors,close:()=>w.close()};
 }
-test('filtra as tags mesmo com categoria configurada e permite voltar para todos',async()=>{
+test('sem categoria filtra as tags e permite voltar para todos',async()=>{
  const b=await setup();try{
  await until(()=>b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length===2);
  b.d.querySelector('[data-bs-category="1"]').click();
@@ -65,17 +65,17 @@ test('filtra as tags mesmo com categoria configurada e permite voltar para todos
  }finally{b.close();}
 });
 test('sem categoria busca somente as duas tags da campanha',async()=>{const b=await setup('');try{await until(()=>b.calls.length===2&&b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length===2);assert.ok(b.calls.every(u=>new URL(u).pathname==='/search/'));assert.deepEqual(b.errors,[]);}finally{b.close();}});
-test('erro de catálogo oferece nova tentativa',async()=>{const b=await setup('/verao-produtos/',3);try{await until(()=>!b.d.querySelector('[data-bs-retry]').hidden);b.d.querySelector('[data-bs-retry]').click();await until(()=>b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length===2);}finally{b.close();}});
+test('erro de catálogo oferece nova tentativa',async()=>{const b=await setup('',3);try{await until(()=>!b.d.querySelector('[data-bs-retry]').hidden);b.d.querySelector('[data-bs-retry]').click();await until(()=>b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length===2);}finally{b.close();}});
 
 test('carrega a segunda pagina nativa antes de filtrar os oculos',async()=>{
-const b=await setup('/categoria-configurada/',false,true);
+const b=await setup('',false,true);
 try{await until(()=>b.d.querySelector('[data-bs-page]').dataset.bsCatalogReady==='1');assert.ok(b.calls.some(u=>new URL(u).pathname==='/search/page/2/'));b.d.querySelector('[data-bs-category="2"]').click();assert.equal(b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length,2);assert.deepEqual(b.errors,[]);}finally{b.close();}
 });
 
-test('falha temporaria recupera automaticamente sem perder produtos',async()=>{const b=await setup('/verao-produtos/',1);try{await until(()=>b.d.querySelector('[data-bs-page]').dataset.bsCatalogReady==='1');assert.equal(b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length,2);assert.equal(b.d.querySelector('[data-bs-retry]').hidden,true);}finally{b.close();}});
+test('falha temporaria recupera automaticamente sem perder produtos',async()=>{const b=await setup('',1);try{await until(()=>b.d.querySelector('[data-bs-page]').dataset.bsCatalogReady==='1');assert.equal(b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length,2);assert.equal(b.d.querySelector('[data-bs-retry]').hidden,true);}finally{b.close();}});
 
-test('paginacao por tags usa o dominio da busca quando categoria tem www',async()=>{
- const b=await setup('https://www.eora.test/verao-produtos/',false,true);
+test('paginacao por tags permanece na origem da busca',async()=>{
+ const b=await setup('',false,true);
  try {
   await until(()=>b.d.querySelector('[data-bs-page]').dataset.bsCatalogReady==='1'||!b.d.querySelector('[data-bs-retry]').hidden);
   assert.equal(b.d.querySelector('[data-bs-retry]').hidden,true,b.d.querySelector('[data-bs-page]').dataset.bsCatalogError);
@@ -85,3 +85,38 @@ test('paginacao por tags usa o dominio da busca quando categoria tem www',async(
   assert.equal(b.d.querySelectorAll('[data-bs-grid] [data-be-product]').length,2);
  } finally {b.close();}
 });
+
+async function setupConfiguredCategory(category) {
+ const calls=[],errors=[];
+ const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
+ const dom=new JSDOM(render({campaign_page_10_catalog_url:category,campaign_page_10_filters_enabled:false}),{url:'https://eora.test/verao/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
+ const w=dom.window,d=w.document;
+ w.matchMedia=()=>({matches:false,addEventListener(){}});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollTo=function(){};
+ w.fetch=async value=>{
+  const u=new URL(value);calls.push(u);
+  assert.equal(u.origin,'https://eora.test');
+  assert.ok(['/verao-f6k95','/verao-f6k95/page/2/'].includes(u.pathname),'Must use the configured category, never tag search');
+  assert.equal(u.searchParams.get('q'),null);
+  assert.equal(u.searchParams.get('sort_by'),'user');
+  assert.equal(u.searchParams.get('bs_category_feed'),'1');
+  const last=u.pathname.includes('/page/2/');
+  return {ok:true,url:u.href,text:async()=>'<template data-bs-category-feed data-last="'+(last?'1':'0')+'" data-next="'+(last?'':'https://www.eora.test/verao-f6k95/page/2/?bs_category_feed=1')+'">'+(last?card(1,'bolsasverao')+card(3,'fora-das-tags'):card(2,'oculosverao')+card(1,'bolsasverao'))+'</template>'};
+ };
+ w.eval(read('static/js/best-sellers-eora.js'));d.dispatchEvent(new w.Event('DOMContentLoaded'));
+ return {d,calls,errors,close:()=>w.close()};
+}
+for(const source of ['/verao-f6k95','https://eora.test/verao-f6k95','https://www.eora.test/verao-f6k95']) {
+ test('configured category preserves manual order and membership across pages: '+source,async()=>{
+  const b=await setupConfiguredCategory(source);
+  try {
+   await until(()=>b.d.querySelector('[data-bs-page]').dataset.bsCatalogReady==='1'||!b.d.querySelector('[data-bs-retry]').hidden);
+   assert.equal(b.d.querySelector('[data-bs-retry]').hidden,true,b.d.querySelector('[data-bs-page]').dataset.bsCatalogError);
+   const ids=()=>[...b.d.querySelectorAll('[data-bs-grid] [data-be-product]')].map(x=>x.dataset.beProduct);
+   assert.deepEqual(ids(),['2','1','3']);
+   assert.equal(b.calls.length,2);
+   b.d.querySelector('[data-bs-category="1"]').click();assert.deepEqual(ids(),['1']);
+   b.d.querySelector('[data-bs-reset]').click();assert.deepEqual(ids(),['2','1','3']);
+   assert.deepEqual(b.errors,[]);
+  } finally {b.close();}
+ });
+}
