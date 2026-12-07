@@ -10192,7 +10192,7 @@ Favoritos da Marcela
 		icon = star
 		advanced = true
 	description
-		description = Briefing outubro/2026: banner, categorias, catálogo, shop the look e conteúdos da Marcela. Fotos e GIFs: use o primeiro item de cada galeria. Os slots desativados ou incompletos não aparecem. Sem catálogo personalizado, mantém os produtos da Página de campanha 4.
+		description = Configure o banner, os filtros por tag, Shop the look e conteúdos da Marcela. O catálogo de produtos é automático pelas tags dos filtros. Looks ativados com foto aparecem mesmo sem produtos vinculados.
 	text
 		name = marcela_page_url
 		description = Página associada (identificador da URL, sem barras)
@@ -10761,49 +10761,16 @@ Favoritos da Marcela
 		name = marcela_category_15_order
 		description = Ordem no carrossel (menor número primeiro)
 	collapse
-		title = Catálogo — seleção e ordem dos produtos
-	checkbox
-		name = marcela_custom_catalog
-		description = Usar somente o catálogo abaixo (permite deixar a página sem produtos)
+		title = Produtos da página — automático pelas tags
 	description
-		description = Selecione e arraste os produtos na organização de produtos em destaque: Favoritos da Marcela — Catálogo 1 a 10. Os slots aparecem na ordem de 1 a 10 e os produtos repetidos aparecem uma única vez. Começa com 3 fileiras: 12 produtos no desktop, 6 no celular. Mostrar mais expande outras 3 fileiras.
-	checkbox
-		name = marcela_catalog_1_enabled
-		description = Ativar catálogo 1
-	checkbox
-		name = marcela_catalog_2_enabled
-		description = Ativar catálogo 2
-	checkbox
-		name = marcela_catalog_3_enabled
-		description = Ativar catálogo 3
-	checkbox
-		name = marcela_catalog_4_enabled
-		description = Ativar catálogo 4
-	checkbox
-		name = marcela_catalog_5_enabled
-		description = Ativar catálogo 5
-	checkbox
-		name = marcela_catalog_6_enabled
-		description = Ativar catálogo 6
-	checkbox
-		name = marcela_catalog_7_enabled
-		description = Ativar catálogo 7
-	checkbox
-		name = marcela_catalog_8_enabled
-		description = Ativar catálogo 8
-	checkbox
-		name = marcela_catalog_9_enabled
-		description = Ativar catálogo 9
-	checkbox
-		name = marcela_catalog_10_enabled
-		description = Ativar catálogo 10
+		description = O catálogo é a grade de produtos exibida na página. Todos reúne os produtos das tags dos filtros visuais ativos, sem duplicatas. Para incluir um produto, cadastre nele a tag exata do filtro. Não é necessário ativar Catálogo 1 a 10 nem selecionar produtos em outra área. Os looks são configurados separadamente abaixo.
 	collapse
 		title = Shop the look — até 10 looks
 	i18n_input
 		name = marcela_looks_title
 		description = Título da seção de looks
 	description
-		description = 2 fotos por vez no desktop, com parte da terceira; 1 no celular. Cada foto abre até 2 produtos. Selecione e ordene os produtos em Favoritos da Marcela — Look 1 a 10, na organização de produtos em destaque.
+		description = Ative o look e envie a foto: ele já aparece na página. Para vincular os produtos, cole até dois links nos campos do próprio look abaixo. Os nomes dos links são opcionais. Como alternativa, selecione os produtos em Organização dos produtos em destaque > Favoritos da Marcela — Look de mesmo número. Os links preenchidos aqui têm prioridade sobre essa seleção.
 	title
 		title = Look 1
 	checkbox
@@ -10826,6 +10793,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_1_title
 		description = Título do look
+	text
+		name = marcela_look_1_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_1_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_1_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_1_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_1_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10854,6 +10833,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_2_title
 		description = Título do look
+	text
+		name = marcela_look_2_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_2_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_2_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_2_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_2_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10882,6 +10873,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_3_title
 		description = Título do look
+	text
+		name = marcela_look_3_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_3_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_3_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_3_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_3_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10910,6 +10913,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_4_title
 		description = Título do look
+	text
+		name = marcela_look_4_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_4_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_4_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_4_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_4_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10938,6 +10953,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_5_title
 		description = Título do look
+	text
+		name = marcela_look_5_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_5_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_5_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_5_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_5_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10966,6 +10993,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_6_title
 		description = Título do look
+	text
+		name = marcela_look_6_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_6_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_6_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_6_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_6_button
 		description = Texto do botão (padrão: Ver o look)
@@ -10994,6 +11033,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_7_title
 		description = Título do look
+	text
+		name = marcela_look_7_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_7_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_7_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_7_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_7_button
 		description = Texto do botão (padrão: Ver o look)
@@ -11022,6 +11073,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_8_title
 		description = Título do look
+	text
+		name = marcela_look_8_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_8_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_8_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_8_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_8_button
 		description = Texto do botão (padrão: Ver o look)
@@ -11050,6 +11113,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_9_title
 		description = Título do look
+	text
+		name = marcela_look_9_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_9_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_9_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_9_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_9_button
 		description = Texto do botão (padrão: Ver o look)
@@ -11078,6 +11153,18 @@ Favoritos da Marcela
 	i18n_input
 		name = marcela_look_10_title
 		description = Título do look
+	text
+		name = marcela_look_10_product_1_url
+		description = Link do produto 1 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_10_product_1_title
+		description = Nome do produto 1 no botão (opcional)
+	text
+		name = marcela_look_10_product_2_url
+		description = Link do produto 2 (opcional — cole a URL da página do produto)
+	i18n_input
+		name = marcela_look_10_product_2_title
+		description = Nome do produto 2 no botão (opcional)
 	i18n_input
 		name = marcela_look_10_button
 		description = Texto do botão (padrão: Ver o look)

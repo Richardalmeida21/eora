@@ -6,7 +6,7 @@ const field = (type, props) => '\t' + type + '\n' + Object.entries(props).map(([
 const text = (name, description, type = 'text') => field(type, {name, description});
 const gallery = (name, description, width = 1600, height = 2000) => field('gallery', {name, gallery_image: description, gallery_link: 'Link opcional', gallery_width: width, gallery_height: height, gallery_more_info: true});
 let block = 'Favoritos da Marcela\n' + field('meta', {icon: 'star', advanced: true});
-block += field('description', {description: 'Briefing outubro/2026: banner, categorias, catálogo, shop the look e conteúdos da Marcela. Fotos e GIFs: use o primeiro item de cada galeria. Os slots desativados ou incompletos não aparecem. Sem catálogo personalizado, mantém os produtos da Página de campanha 4.'});
+block += field('description', {description: 'Configure o banner, os filtros por tag, Shop the look e conteúdos da Marcela. O catálogo de produtos é automático pelas tags dos filtros. Looks ativados com foto aparecem mesmo sem produtos vinculados.'});
 block += text('marcela_page_url', 'Página associada (identificador da URL, sem barras)');
 block += text('marcela_launch_ready', 'Ativar nova versão no menu (deixe desmarcado enquanto estiver preparando)', 'checkbox');
 block += field('description', {description: 'Durante a preparação, o menu abre a versão antiga em /favoritosdamarcela/?marcela_antiga=1. A nova fica em /favoritosdamarcela/. Quando estiver pronta, marque a opção acima e publique para trocar o destino do menu.'});
@@ -37,13 +37,11 @@ for (let i = 1; i <= 15; i++) {
     block += text(p + '_link', 'Link ao abrir em nova aba (opcional)');
     block += text(p + '_order', 'Ordem no carrossel (menor número primeiro)');
 }
-block += field('collapse', {title: 'Catálogo — seleção e ordem dos produtos'});
-block += text('marcela_custom_catalog', 'Usar somente o catálogo abaixo (permite deixar a página sem produtos)', 'checkbox');
-block += field('description', {description: 'Selecione e arraste os produtos na organização de produtos em destaque: Favoritos da Marcela — Catálogo 1 a 10. Os slots aparecem na ordem de 1 a 10 e os produtos repetidos aparecem uma única vez. Começa com 3 fileiras: 12 produtos no desktop, 6 no celular. Mostrar mais expande outras 3 fileiras.'});
-for (let i = 1; i <= 10; i++) block += text('marcela_catalog_' + i + '_enabled', 'Ativar catálogo ' + i, 'checkbox');
+block += field('collapse', {title: 'Produtos da página — automático pelas tags'});
+block += field('description', {description: 'O catálogo é a grade de produtos exibida na página. Todos reúne os produtos das tags dos filtros visuais ativos, sem duplicatas. Para incluir um produto, cadastre nele a tag exata do filtro. Não é necessário ativar Catálogo 1 a 10 nem selecionar produtos em outra área. Os looks são configurados separadamente abaixo.'});
 block += field('collapse', {title: 'Shop the look — até 10 looks'});
 block += text('marcela_looks_title', 'Título da seção de looks', 'i18n_input');
-block += field('description', {description: '2 fotos por vez no desktop, com parte da terceira; 1 no celular. Cada foto abre até 2 produtos. Selecione e ordene os produtos em Favoritos da Marcela — Look 1 a 10, na organização de produtos em destaque.'});
+block += field('description', {description: 'Ative o look e envie a foto: ele já aparece na página. Para vincular os produtos, cole até dois links nos campos do próprio look abaixo. Os nomes dos links são opcionais. Como alternativa, selecione os produtos em Organização dos produtos em destaque > Favoritos da Marcela — Look de mesmo número. Os links preenchidos aqui têm prioridade sobre essa seleção.'});
 for (let i = 1; i <= 10; i++) {
     const p = 'marcela_look_' + i;
     block += field('title', {title: 'Look ' + i});
@@ -51,6 +49,10 @@ for (let i = 1; i <= 10; i++) {
     block += gallery(p + '_image', 'Foto desktop — 1600 × 1600 px', 1600, 1600);
     block += gallery(p + '_mobile', 'Foto mobile — 1600 × 1600 px (opcional)', 1600, 1600);
     block += text(p + '_title', 'Título do look', 'i18n_input');
+    for (let j = 1; j <= 2; j++) {
+        block += text(p + '_product_' + j + '_url', 'Link do produto ' + j + ' (opcional — cole a URL da página do produto)');
+        block += text(p + '_product_' + j + '_title', 'Nome do produto ' + j + ' no botão (opcional)', 'i18n_input');
+    }
     block += text(p + '_button', 'Texto do botão (padrão: Ver o look)', 'i18n_input');
     block += text(p + '_order', 'Ordem no carrossel');
 }
