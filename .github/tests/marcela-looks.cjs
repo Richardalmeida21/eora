@@ -16,7 +16,8 @@ test('two direct product links work in the look and take priority over the old s
  const data=context();Object.assign(data.settings,{marcela_look_1_product_1_url:' https://www.eoraeyewear.com/produtos/luar/ ',marcela_look_1_product_1_title:'Óculos Luar',marcela_look_1_product_2_url:'/produtos/vertice-alcaparra-prata/'});
  const dom=lookDOM(data),content=dom.window.document.querySelector('[data-mf-look-content="1"]').content;
  assert.deepEqual([...content.querySelectorAll('[data-mf-product-link]')].map(a=>a.getAttribute('href')),['https://www.eoraeyewear.com/produtos/luar/','/produtos/vertice-alcaparra-prata/']);
- assert.equal(content.querySelector('[data-mf-product-link]').textContent.trim(),'Óculos Luar');
+ assert.equal(content.querySelector('.mf-look-product-name').textContent.trim(),'Óculos Luar');
+ assert.equal(content.querySelector('.mf-look-product-label').textContent.trim(),'Comprar');
  assert.equal(content.querySelectorAll('[data-be-product]').length,0);
  dom.window.close();
 });

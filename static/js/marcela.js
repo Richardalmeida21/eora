@@ -98,7 +98,7 @@
                     var photo = link.querySelector('[data-mf-product-photo]');
                     if (!photo) return;
                     var img = document.createElement('img');
-                    img.alt = link.textContent.trim(); img.decoding = 'async';
+                    img.alt = (link.querySelector('.mf-look-product-name') || link).textContent.trim(); img.decoding = 'async';
                     img.width = 640; img.height = 800;
                     img.addEventListener('error', function () { photo.hidden = true; photo.replaceChildren(); });
                     img.src = src; photo.replaceChildren(img); photo.hidden = false;
