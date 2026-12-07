@@ -33,7 +33,7 @@ test('editor offers links in each look and does not offer obsolete catalog switc
  for(let i=1;i<=10;i++)for(let j=1;j<=2;j++)assert.ok(settings.includes('name = marcela_look_'+i+'_product_'+j+'_url'));
 });
 
-async function openLinkedLook(fail=false){
+async function openLinkedLook(fail=false, productName='Elipse'){
  const data=context();delete data.sections.marcela_look_1;
  data.settings.marcela_look_1_product_1_url='https://www.eora.test/produtos/elipse/';data.settings.marcela_look_1_product_1_title='Elipse';
  const dom=new JSDOM(fixture.render(data),{url:'https://eora.test/favoritosdamarcela/',runScripts:'outside-only',pretendToBeVisual:true});
@@ -41,7 +41,7 @@ async function openLinkedLook(fail=false){
  w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollTo=function(){};
  w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'));};
- w.fetch=async url=>{calls.push(String(url));if(fail)throw Error('offline');return {ok:true,url:String(url),text:async()=>'<meta property="og:image" content="https://cdn.example.com/elipse.jpg"><script>window.untrustedScriptRan=true</script>'};};
+ w.fetch=async url=>{calls.push(String(url));if(fail)throw Error('offline');return {ok:true,url:String(url),text:async()=>'<meta property="og:title" content="'+productName+'"><meta property="og:image" content="https://cdn.example.com/elipse.jpg"><template data-eora-product-image-sources>{"tags":["bolsa","variacao: Camurça pink / Prata"]}</template><script>window.untrustedScriptRan=true</script>'};};
  w.eval(fs.readFileSync('static/js/marcela.js','utf8'));d.dispatchEvent(new w.Event('DOMContentLoaded'));
  d.querySelector('[data-mf-look="1"]').click();
  for(let i=0;i<30&&!d.querySelector('[data-mf-dialog-body] [data-mf-product-link] img');i++)await new Promise(r=>setTimeout(r,5));
@@ -59,4 +59,15 @@ test('linked products automatically show their actual photo and keep their label
 });
 test('photo fetch failure preserves a working product link',async()=>{
  const b=await openLinkedLook(true);try{const a=b.d.querySelector('[data-mf-dialog-body] [data-mf-product-link]');assert.ok(a.textContent.includes('Elipse'));assert.equal(a.querySelector('img'),null);}finally{b.w.close();}
+});
+
+test('look name and variation come from the linked product instead of the manual label',async()=>{
+ const b=await openLinkedLook(false,'BAGUETTE VÉRTICE');try{
+ const a=b.d.querySelector('[data-mf-dialog-body] [data-mf-product-link]');
+ assert.equal(a.querySelector('.mf-look-product-name').textContent.trim(),'BAGUETTE VÉRTICE');
+ assert.equal(a.querySelector('.mf-look-product-variation').textContent.trim(),'Camurça pink / Prata');
+ assert.equal(a.querySelector('.mf-look-product-variation').hidden,false);
+ assert.equal(a.querySelector('img').alt,'BAGUETTE VÉRTICE — Camurça pink / Prata');
+ assert.equal(a.querySelector('.mf-look-product-label').textContent,'Comprar');
+ }finally{b.w.close();}
 });

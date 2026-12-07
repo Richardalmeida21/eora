@@ -58,7 +58,7 @@
             layout();
         });
 
-        var productPhotos = new Map();
+        var productDetails = new Map();
         function productUrl(value) {
             var url = new URL(value, window.location.href);
             if (url.hostname.replace(/^www\./, '') === window.location.hostname.replace(/^www\./, '') && url.protocol === window.location.protocol && url.port === window.location.port) url.hostname = window.location.hostname;
@@ -66,10 +66,10 @@
             url.hash = '';
             return url;
         }
-        function loadProductPhoto(href) {
+        function loadProductDetails(href) {
             var url;
             try { url = productUrl(href); } catch (_) { return Promise.resolve(null); }
-            if (productPhotos.has(url.href)) return productPhotos.get(url.href);
+            if (productDetails.has(url.href)) return productDetails.get(url.href);
             var promise = (async function () {
                 var controller = new AbortController();
                 var timer = setTimeout(function () { controller.abort(); }, 12000);
@@ -78,30 +78,45 @@
                     if (!response.ok) throw new Error('Product photo unavailable');
                     productUrl(response.url || url.href);
                     var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    var title = doc.querySelector('meta[property="og:title"]');
+                    var heading = doc.querySelector('#single-product h1, h1.js-product-name');
+                    var name = (title && title.content || heading && heading.textContent || '').trim();
+                    var variation = '';
+                    var source = doc.querySelector('template[data-eora-product-image-sources]');
+                    try {
+                        var data = source && JSON.parse(source.content.textContent);
+                        var tag = data && Array.isArray(data.tags) && data.tags.find(function (value) { return typeof value === 'string' && /^variacao:/i.test(value) && value.slice(9).trim(); });
+                        if (tag) variation = tag.slice(9).trim();
+                    } catch (_) {}
                     var meta = doc.querySelector('meta[property="og:image:secure_url"], meta[property="og:image"]');
-                    if (!meta || !meta.content) throw new Error('Missing product photo');
-                    var photo = new URL(meta.content, url.href);
-                    if (!/^https?:$/.test(photo.protocol)) throw new Error('Invalid product photo');
-                    return photo.href;
+                    var photo = meta && meta.content ? new URL(meta.content, url.href) : null;
+                    if (photo && !/^https?:$/.test(photo.protocol)) photo = null;
+                    if (photo && photo.protocol === 'http:' && window.location.protocol === 'https:') photo.protocol = 'https:';
+                    return {name: name, variation: variation, photo: photo && photo.href};
                 } catch (_) {
-                    productPhotos.delete(url.href);
+                    productDetails.delete(url.href);
                     return null;
                 } finally { clearTimeout(timer); }
             }());
-            productPhotos.set(url.href, promise);
+            productDetails.set(url.href, promise);
             return promise;
         }
         function fillProductPhotos(container) {
             container.querySelectorAll('[data-mf-product-link]').forEach(function (link) {
-                loadProductPhoto(link.href).then(function (src) {
-                    if (!src || !link.isConnected) return;
+                loadProductDetails(link.href).then(function (product) {
+                    if (!product || !link.isConnected) return;
+                    var name = link.querySelector('.mf-look-product-name');
+                    if (name && product.name) name.textContent = product.name;
+                    var variation = link.querySelector('.mf-look-product-variation');
+                    if (variation) { variation.textContent = product.variation; variation.hidden = !product.variation; }
+                    if (!product.photo) return;
                     var photo = link.querySelector('[data-mf-product-photo]');
                     if (!photo) return;
                     var img = document.createElement('img');
-                    img.alt = (link.querySelector('.mf-look-product-name') || link).textContent.trim(); img.decoding = 'async';
+                    img.alt = (name || link).textContent.trim() + (product.variation ? ' — ' + product.variation : ''); img.decoding = 'async';
                     img.width = 640; img.height = 800;
                     img.addEventListener('error', function () { photo.hidden = true; photo.replaceChildren(); });
-                    img.src = src; photo.replaceChildren(img); photo.hidden = false;
+                    img.src = product.photo; photo.replaceChildren(img); photo.hidden = false;
                 });
             });
         }
