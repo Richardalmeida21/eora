@@ -10761,10 +10761,6 @@ Favoritos da Marcela
 		name = marcela_category_15_order
 		description = Ordem no carrossel (menor número primeiro)
 	collapse
-		title = Produtos da página — automático pelas tags
-	description
-		description = O catálogo é a grade de produtos exibida na página. Todos reúne os produtos das tags dos filtros visuais ativos, sem duplicatas. Para incluir um produto, cadastre nele a tag exata do filtro. Não é necessário ativar Catálogo 1 a 10 nem selecionar produtos em outra área. Os looks são configurados separadamente abaixo.
-	collapse
 		title = Shop the look — até 10 looks
 	i18n_input
 		name = marcela_looks_title

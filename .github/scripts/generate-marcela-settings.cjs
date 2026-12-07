@@ -37,8 +37,6 @@ for (let i = 1; i <= 15; i++) {
     block += text(p + '_link', 'Link ao abrir em nova aba (opcional)');
     block += text(p + '_order', 'Ordem no carrossel (menor número primeiro)');
 }
-block += field('collapse', {title: 'Produtos da página — automático pelas tags'});
-block += field('description', {description: 'O catálogo é a grade de produtos exibida na página. Todos reúne os produtos das tags dos filtros visuais ativos, sem duplicatas. Para incluir um produto, cadastre nele a tag exata do filtro. Não é necessário ativar Catálogo 1 a 10 nem selecionar produtos em outra área. Os looks são configurados separadamente abaixo.'});
 block += field('collapse', {title: 'Shop the look — até 10 looks'});
 block += text('marcela_looks_title', 'Título da seção de looks', 'i18n_input');
 block += field('description', {description: 'Ative o look e envie a foto: ele já aparece na página. Para vincular os produtos, cole até dois links nos campos do próprio look abaixo. Os nomes dos links são opcionais. Como alternativa, selecione os produtos em Organização dos produtos em destaque > Favoritos da Marcela — Look de mesmo número. Os links preenchidos aqui têm prioridade sobre essa seleção.'});
