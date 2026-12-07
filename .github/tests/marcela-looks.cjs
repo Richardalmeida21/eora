@@ -31,3 +31,31 @@ test('editor offers links in each look and does not offer obsolete catalog switc
  assert.doesNotMatch(settings,/name = marcela_custom_catalog|name = marcela_catalog_\d+_enabled/);
  for(let i=1;i<=10;i++)for(let j=1;j<=2;j++)assert.ok(settings.includes('name = marcela_look_'+i+'_product_'+j+'_url'));
 });
+
+async function openLinkedLook(fail=false){
+ const data=context();delete data.sections.marcela_look_1;
+ data.settings.marcela_look_1_product_1_url='https://www.eora.test/produtos/elipse/';data.settings.marcela_look_1_product_1_title='Elipse';
+ const dom=new JSDOM(fixture.render(data),{url:'https://eora.test/favoritosdamarcela/',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,d=w.document,calls=[];
+ w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollTo=function(){};
+ w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+ w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'));};
+ w.fetch=async url=>{calls.push(String(url));if(fail)throw Error('offline');return {ok:true,url:String(url),text:async()=>'<meta property="og:image" content="https://cdn.example.com/elipse.jpg"><script>window.untrustedScriptRan=true</script>'};};
+ w.eval(fs.readFileSync('static/js/marcela.js','utf8'));d.dispatchEvent(new w.Event('DOMContentLoaded'));
+ d.querySelector('[data-mf-look="1"]').click();
+ for(let i=0;i<30&&!d.querySelector('[data-mf-dialog-body] [data-mf-product-link] img');i++)await new Promise(r=>setTimeout(r,5));
+ return {dom,w,d,calls};
+}
+test('linked products automatically show their actual photo and keep their label and destination',async()=>{
+ const b=await openLinkedLook();try{
+ const a=b.d.querySelector('[data-mf-dialog-body] [data-mf-product-link]');
+ assert.equal(a.querySelector('img')?.getAttribute('src'),'https://cdn.example.com/elipse.jpg');
+ assert.ok(a.textContent.includes('Elipse'));assert.equal(a.getAttribute('href'),'https://www.eora.test/produtos/elipse/');
+ assert.deepEqual(b.calls,['https://eora.test/produtos/elipse/']);assert.equal(b.w.untrustedScriptRan,undefined);
+ b.d.querySelector('[data-mf-close-look]').click();b.d.querySelector('[data-mf-look="1"]').click();
+ await new Promise(r=>setTimeout(r,10));assert.equal(b.calls.length,1,'Reuse cached product metadata');
+ }finally{b.w.close();}
+});
+test('photo fetch failure preserves a working product link',async()=>{
+ const b=await openLinkedLook(true);try{const a=b.d.querySelector('[data-mf-dialog-body] [data-mf-product-link]');assert.ok(a.textContent.includes('Elipse'));assert.equal(a.querySelector('img'),null);}finally{b.w.close();}
+});

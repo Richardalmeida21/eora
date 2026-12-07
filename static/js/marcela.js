@@ -58,6 +58,54 @@
             layout();
         });
 
+        var productPhotos = new Map();
+        function productUrl(value) {
+            var url = new URL(value, window.location.href);
+            if (url.hostname.replace(/^www\./, '') === window.location.hostname.replace(/^www\./, '') && url.protocol === window.location.protocol && url.port === window.location.port) url.hostname = window.location.hostname;
+            if (url.origin !== window.location.origin || url.pathname.indexOf('/produtos/') !== 0) throw new Error('Invalid look product URL');
+            url.hash = '';
+            return url;
+        }
+        function loadProductPhoto(href) {
+            var url;
+            try { url = productUrl(href); } catch (_) { return Promise.resolve(null); }
+            if (productPhotos.has(url.href)) return productPhotos.get(url.href);
+            var promise = (async function () {
+                var controller = new AbortController();
+                var timer = setTimeout(function () { controller.abort(); }, 12000);
+                try {
+                    var response = await fetch(url.href, {credentials: 'same-origin', signal: controller.signal});
+                    if (!response.ok) throw new Error('Product photo unavailable');
+                    productUrl(response.url || url.href);
+                    var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    var meta = doc.querySelector('meta[property="og:image:secure_url"], meta[property="og:image"]');
+                    if (!meta || !meta.content) throw new Error('Missing product photo');
+                    var photo = new URL(meta.content, url.href);
+                    if (!/^https?:$/.test(photo.protocol)) throw new Error('Invalid product photo');
+                    return photo.href;
+                } catch (_) {
+                    productPhotos.delete(url.href);
+                    return null;
+                } finally { clearTimeout(timer); }
+            }());
+            productPhotos.set(url.href, promise);
+            return promise;
+        }
+        function fillProductPhotos(container) {
+            container.querySelectorAll('[data-mf-product-link]').forEach(function (link) {
+                loadProductPhoto(link.href).then(function (src) {
+                    if (!src || !link.isConnected) return;
+                    var photo = link.querySelector('[data-mf-product-photo]');
+                    if (!photo) return;
+                    var img = document.createElement('img');
+                    img.alt = link.textContent.trim(); img.decoding = 'async';
+                    img.width = 640; img.height = 800;
+                    img.addEventListener('error', function () { photo.hidden = true; photo.replaceChildren(); });
+                    img.src = src; photo.replaceChildren(img); photo.hidden = false;
+                });
+            });
+        }
+
         var dialog = root.querySelector('#mf-look-dialog');
         if (dialog) {
             var opener;
@@ -67,6 +115,7 @@
                     if (!template) return;
                     opener = button;
                     dialog.querySelector('[data-mf-dialog-body]').replaceChildren(template.content.cloneNode(true));
+                    fillProductPhotos(dialog.querySelector('[data-mf-dialog-body]'));
                     dialog.showModal();
                     dialog.querySelector('[data-mf-close-look]').focus();
                 });
