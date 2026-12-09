@@ -741,7 +741,7 @@
                 } catch(err) {}
             }, true);
 
-            {# Unlisted colors are linked only inside the registered Tessa family. #}
+            {# Registered Tessa family; mobile gallery sizing revision 20261209-1. #}
             {% if template == 'product' and product.id in [386752981, 386752720, 386368229, 386367728, 386367084, 386366087, 386365036] %}
                 {% include "static/js/tessa-linked-variants.js.tpl" %}
             {% endif %}
