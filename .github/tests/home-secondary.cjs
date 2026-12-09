@@ -1,0 +1,118 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Twig = require('twig');
+const {JSDOM} = require('jsdom');
+const root = path.resolve(__dirname, '../..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+Twig.extendFilter('static_url', value => '/static/' + value);
+Twig.extendFilter('setting_url', value => value);
+Twig.extendFilter('has_custom_image', () => false);
+for (const file of ['static/js/home-secondary.js', 'snipplets/home/home-secondary.tpl']) {
+    Twig.twig({id: file, data: read(file), allowInlineIncludes: true, rethrow: true});
+}
+Twig.twig({id: 'snipplets/home/home-section-switch.tpl', data: '<div data-original-home>{{ section_select }}</div>'});
+Twig.twig({id: 'snipplets/svg/empty-placeholders.tpl', data: ''});
+const homes = ['templates/home.tpl', 'snipplets/templates/home.tpl'].map(file => Twig.twig({data: read(file), allowInlineIncludes: true, rethrow: true}));
+const render = (settings, index = 0, template = 'home') => homes[index].render({settings, template, params: {}, store: {}});
+function settings() {
+    const data = {home_secondary_enabled: true, home_order_position_1: 'slider', slider: [{image: 'old.jpg'}]};
+    for (let n = 1; n <= 3; n++) Object.assign(data, {
+        ['home_secondary_' + n + '_desktop']: [{image: 'desktop-' + n + '.jpg'}],
+        ['home_secondary_' + n + '_mobile']: [{image: 'mobile-' + n + '.jpg'}],
+        ['home_secondary_' + n + '_title']: 'Coleção ' + n,
+        ['home_secondary_' + n + '_link']: '/colecao-' + n + '/',
+    });
+    return data;
+}
+const parse = html => new JSDOM(html).window.document;
+test('both home entry points switch exclusively, preserve the original configuration and restore it', () => {
+    for (let index = 0; index < homes.length; index++) {
+        const data = settings(), before = JSON.stringify(data);
+        let d = parse(render(data, index));
+        assert.equal(d.querySelectorAll('[data-secondary-banner]').length, 3);
+        assert.equal(d.querySelector('[data-original-home]'), null);
+        assert.equal(JSON.stringify(data), before);
+        data.home_secondary_enabled = false;
+        d = parse(render(data, index));
+        assert.ok(d.querySelector('[data-original-home]'));
+        assert.equal(d.querySelector('[data-secondary-home]'), null);
+        assert.equal(d.querySelector('[data-original-home]').textContent, 'slider');
+    }
+});
+test('an empty alternate home falls back; incomplete and mobile-only banners never output broken images', () => {
+    assert.ok(parse(render({home_secondary_enabled: true})).querySelector('[data-original-home]'));
+    const d = parse(render({home_secondary_enabled: true, home_secondary_2_mobile: [{image: 'mobile-only.jpg'}]}));
+    assert.equal(d.querySelectorAll('[data-secondary-banner]').length, 1);
+    assert.equal(d.querySelector('img').getAttribute('src'), '/static/mobile-only.jpg');
+    assert.equal(d.querySelector('img').getAttribute('fetchpriority'), 'high');
+    assert.equal(d.querySelector('.secondary-home__nav'), null);
+});
+test('full-resolution pictures select mobile artwork, prioritize only the first banner and link to the configured campaign', () => {
+    const data = settings();
+    data.home_secondary_1_desktop.push({image: 'unused.jpg'});
+    const d = parse(render(data));
+    assert.equal(d.querySelectorAll('img[loading="eager"]').length, 1);
+    assert.equal(d.querySelectorAll('img[loading="lazy"]').length, 2);
+    for (let n = 1; n <= 3; n++) {
+        const banner = d.querySelector('#secondary-banner-' + n);
+        assert.equal(banner.querySelector('img').getAttribute('src'), '/static/desktop-' + n + '.jpg');
+        assert.equal(banner.querySelector('source').getAttribute('srcset'), '/static/mobile-' + n + '.jpg');
+        assert.equal(banner.querySelector('source').getAttribute('media'), '(max-width: 767px)');
+        assert.equal(banner.querySelector('.secondary-home__button').getAttribute('href'), '/colecao-' + n + '/');
+    }
+    assert.equal(d.querySelectorAll('[data-secondary-dot]').length, 3);
+    assert.equal(d.querySelectorAll('h1').length, 1);
+});
+test('user text is escaped; invalid position falls back; non-home routes do not switch', () => {
+    const data = settings();
+    data.home_secondary_1_title = '<script>alert(1)</script>';
+    data.home_secondary_1_position = 'invalid" onclick="alert(1)';
+    const d = parse(render(data));
+    assert.equal(d.querySelector('h1').textContent, data.home_secondary_1_title);
+    assert.equal(d.querySelector('#secondary-banner-1').getAttribute('onclick'), null);
+    assert.ok(d.querySelector('#secondary-banner-1').classList.contains('secondary-home__banner--center'));
+    assert.equal(parse(render(data, 0, 'category')).querySelector('[data-secondary-home]'), null);
+});
+test('banner dots reflect scroll position, respect reduced motion and hide at the footer', () => {
+    const data = settings();
+    data.home_secondary_2_contrast = 'dark';
+    const dom = new JSDOM('<header class="js-head-main"></header>' + render(data), {runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window, d = w.document;
+    let scroll = 0, motion;
+    w.matchMedia = () => ({matches: true});
+    w.requestAnimationFrame = callback => {callback(); return 1;};
+    d.querySelector('.js-head-main').getBoundingClientRect = () => ({bottom: 90});
+    d.querySelector('[data-secondary-home]').getBoundingClientRect = () => ({bottom: 2400 - scroll});
+    [...d.querySelectorAll('[data-secondary-banner]')].forEach((banner, i) => {
+        banner.getBoundingClientRect = () => ({top: i * 800 - scroll, bottom: (i + 1) * 800 - scroll});
+        banner.scrollIntoView = options => {motion = options.behavior;};
+    });
+    w.eval(read('static/js/home-secondary.js'));
+    const dots = d.querySelectorAll('[data-secondary-dot]');
+    assert.equal(dots[0].getAttribute('aria-current'), 'true');
+    scroll = 500; w.dispatchEvent(new w.Event('scroll'));
+    assert.equal(dots[1].getAttribute('aria-current'), 'true');
+    assert.equal(d.querySelector('.js-head-main').classList.contains('secondary-home__header--dark'), false, 'Header contrast follows the image behind the header, independently of the active dot');
+    scroll = 800; w.dispatchEvent(new w.Event('scroll'));
+    assert.ok(d.querySelector('.js-head-main').classList.contains('secondary-home__header--dark'));
+    assert.equal(dots[1].getAttribute('aria-current'), 'true');
+    assert.equal(dots[0].hasAttribute('aria-current'), false);
+    dots[2].click(); assert.equal(motion, 'auto');
+    scroll = 2350; w.dispatchEvent(new w.Event('scroll'));
+    assert.equal(d.querySelector('.secondary-home__nav').hidden, true);
+    assert.ok(d.querySelector('.js-head-main').classList.contains('secondary-home__header--solid'));
+    dom.window.close();
+});
+test('editor provides the activation switch, six upload fields and accurate dimensions', () => {
+    const schema = read('config/settings.txt');
+    assert.match(schema, /description = Ativar Home secundária/);
+    assert.match(schema, /3840 × 2160 px/);
+    assert.match(schema, /1600 × 2844 px/);
+    for (let n = 1; n <= 3; n++) for (const device of ['desktop', 'mobile']) assert.ok(schema.includes('name = home_secondary_' + n + '_' + device));
+    const layout = read('layouts/layout.tpl');
+    assert.ok(layout.includes("template == 'home' and not is_secondary_home"), 'Do not preload old home imagery while alternate home is active');
+    assert.ok(read('static/css/home-secondary.css').includes('object-fit: cover'));
+});

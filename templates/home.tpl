@@ -1,3 +1,14 @@
+{# The switch never replaces the existing home with an empty page. #}
+{% set secondary_home_has_images = false %}
+{% for n in 1..3 %}
+    {% set desktop = attribute(settings, 'home_secondary_' ~ n ~ '_desktop') | first %}
+    {% set mobile = attribute(settings, 'home_secondary_' ~ n ~ '_mobile') | first %}
+    {% if desktop.image or mobile.image %}{% set secondary_home_has_images = true %}{% endif %}
+{% endfor %}
+{% set is_secondary_home = template == 'home' and settings.home_secondary_enabled and secondary_home_has_images %}
+{% if is_secondary_home %}
+    {% include 'snipplets/home/home-secondary.tpl' %}
+{% else %}
 {# Detect presence of features that remove empty placeholders #}
 
 {% set has_main_slider = settings.slider and settings.slider is not empty %}
@@ -71,3 +82,5 @@
 
 	{# {% include 'snipplets/button-popup.tpl' %} #}
 
+
+{% endif %}

@@ -90,6 +90,14 @@
 
 {% set head_transparent_background = settings.head_transparent ? 'head-transparent-only' %}
 
+{% if is_secondary_home %}
+    {% set header_transparent_classes = '' %}
+    {% set head_transparent_color_class = '' %}
+    {% set head_transparent_logo_class = '' %}
+    {% set head_position = 'position-fixed' %}
+    {% set header_md_position = 'position-fixed-xl' %}
+{% endif %}
+
 <div class="eora-selly-alert-slot"></div>
 <header class="js-head-main head-main {{ header_transparent_classes }} {{ head_transparent_color_class }} {{ head_transparent_logo_class }} {{ header_colors_classes }} {{ head_position }} {{ header_md_position }} {{ header_logo_classes }} {{ header_logo_md_classes }} {{ header_logo_left_nav_below_md_classes }} {{ header_nav_inline_md_classes }} {{ header_hamburger_md_classes }} {{ header_search_big_classes }} {{ header_search_big_md_classes }} {{ head_transparent_background }} transition-soft" data-store="head">
     {# Adversiting bar #}

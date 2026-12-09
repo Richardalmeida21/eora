@@ -19,7 +19,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/eora-tests/node_modules
         run: |
           npm install --prefix "$RUNNER_TEMP/eora-tests" --no-audit --no-fund twig@1.17.1 jsdom@26.1.0
-          node --test .github/tests/campaign-catalog.cjs .github/tests/marcela-category.cjs .github/tests/marcela-looks.cjs
+          node --test .github/tests/campaign-catalog.cjs .github/tests/marcela-category.cjs .github/tests/marcela-looks.cjs .github/tests/home-secondary.cjs
           node .github/tests/theme-editor-settings.cjs
 
       - name: Prepare and verify theme dependencies
