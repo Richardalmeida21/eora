@@ -23,7 +23,14 @@
     var scheduled = false;
     var style = document.createElement('style');
     style.textContent = '[data-eora-linked-family="tessabag"] a.eora-bolsa-var-item{display:block;text-decoration:none;color:inherit}' +
-        '[data-eora-linked-family="tessabag"] a:focus-visible{outline:2px solid #111;outline-offset:3px}';
+        '[data-eora-linked-family="tessabag"] a:focus-visible{outline:2px solid #111;outline-offset:3px}' +
+        // The legacy mobile sizer writes the thumbnail HEIGHT into tvp.flexBasis.
+        // Keep its parent vertical so that flexBasis controls height, not width.
+        '@media(max-width:768px){' +
+            '.eora-product-wrap .eora-blg-strip{flex-direction:column!important;align-items:stretch!important}' +
+            '.eora-product-wrap .eora-blg-strip .eora-blg-tvp{justify-content:flex-start!important}' +
+            '.eora-product-wrap .eora-blg-strip .eora-blg-ttrack{flex:0 0 auto!important}' +
+        '}';
     document.head.appendChild(style);
 
     function imageFor(item) {

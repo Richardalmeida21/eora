@@ -21,3 +21,7 @@ As URLs e as fotos foram verificadas nas páginas diretas em 09/12/2026. Na pró
 Este cadastro atende às sete URLs fornecidas. Acrescentar uma nova cor, alterar uma URL, trocar as fotos cadastradas ou retirar uma cor do lançamento requer atualizar o registro. Novos IDs também devem entrar na condição do layout. A tag sozinha não inclui automaticamente produtos não listados novos. Para uma descoberta automática por tags, é necessária uma fonte de catálogo que inclua os não listados, como uma integração administrativa autenticada.
 
 Validação automatizada: `node --test .github/tests/tessa-linked-variants.cjs` (NODE_PATH com jsdom e twig). O deploy já executa esse teste junto aos testes existentes do tema.
+
+## Miniaturas no celular
+
+O script da descrição atribui a altura da faixa a `tvp.style.flexBasis`. Com `.eora-blg-strip` horizontal, o navegador usava esse valor como largura. Os recálculos seguintes mediam essa largura reduzida e estreitavam a faixa novamente. No mobile (até 768 px), o tema mantém a faixa pai em coluna; a trilha das fotos continua horizontal, com rolagem e sem encolher. A base flexível passa a representar a altura, como o dimensionamento da descrição espera. Desktop mantém a coluna original de miniaturas.
