@@ -3,6 +3,14 @@
 {% if (template == 'category' and (params.be_category_feed == '1' or params.oe_category_feed == '1' or params.bs_category_feed == '1')) or (template == 'search' and (params.be_feed == '4' or params.oe_feed == '4' or params.eora_model_feed == '1' or params.campaign10_feed == '1' or params.marcela_feed == '1')) %}
     {% template_content %}
 {% else %}
+{# The switch never replaces the existing home with an empty page. #}
+{% set secondary_home_has_images = false %}
+{% for n in 1..3 %}
+    {% set desktop = attribute(settings, 'home_secondary_' ~ n ~ '_desktop') | first %}
+    {% set mobile = attribute(settings, 'home_secondary_' ~ n ~ '_mobile') | first %}
+    {% if desktop.image or mobile.image %}{% set secondary_home_has_images = true %}{% endif %}
+{% endfor %}
+{% set is_secondary_home = template == 'home' and settings.home_secondary_enabled and secondary_home_has_images %}
 {# Slider and video presence for header transparency check #}
 {% if template == 'home' %}
     {% set has_main_slider = settings.slider and settings.slider is not empty %}
@@ -59,7 +67,7 @@
         <link rel="preload" href="{{ 'js/external-no-dependencies.js.tpl' | static_url }}" as="script" />
 
         {# Preload of first image of Slider to improve LCP #}
-        {% if template == 'home'%}
+        {% if template == 'home' and not is_secondary_home %}
             {% snipplet 'preload-images.tpl' %}
         {% endif %}
 
@@ -423,8 +431,9 @@
                 max-width: 100% !important;
             }
         </style>
+        {% if is_secondary_home %}<style>{% include 'static/css/home-secondary.css' %}</style>{% endif %}
     </head>
-    <body class="js-head-offset {% if not is_home_page %}head-offset-active{% else %}head-offset-transparent{% endif %} {% if settings.ad_bar %}has-ad-bar{% endif %} {% if is_on_campaign_page %}template-campaign-page{% endif %} template-{{ template }}">
+    <body class="{% if is_secondary_home %}eora-secondary-home {% endif %}js-head-offset {% if not is_home_page %}head-offset-active{% else %}head-offset-transparent{% endif %} {% if settings.ad_bar %}has-ad-bar{% endif %} {% if is_on_campaign_page %}template-campaign-page{% endif %} template-{{ template }}">
 
         {# Theme icons #}
 

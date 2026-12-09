@@ -1,0 +1,118 @@
+/* Isolated to the alternate home. Original home and inner pages keep their styles. */
+body.eora-secondary-home { padding-top: 0 !important; }
+.eora-secondary-home .secondary-home { width: 100%; margin: 0; padding: 0; }
+.secondary-home__banner {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  color: #fff;
+  background: #a5a19e;
+  scroll-margin-top: 0;
+}
+.secondary-home__banner--dark { color: #111; }
+.secondary-home__picture, .secondary-home__image, .secondary-home__link { position: absolute; inset: 0; width: 100%; height: 100%; }
+.secondary-home__image { display: block; max-width: none; object-fit: cover; object-position: center; }
+.secondary-home__banner--left .secondary-home__image { object-position: left center; }
+.secondary-home__banner--right .secondary-home__image { object-position: right center; }
+.secondary-home__link { z-index: 1; }
+.secondary-home__content {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 150px 64px 80px;
+  text-align: center;
+  pointer-events: none;
+  color: inherit;
+}
+.secondary-home__eyebrow { margin: 0; font-size: clamp(18px, 2.2vw, 32px); line-height: 1.3; font-weight: 400; }
+.secondary-home__title {
+  max-width: 1050px;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: clamp(48px, 7vw, 110px);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+.secondary-home__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 12px 26px;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: background .2s;
+}
+.secondary-home__button:hover { color: inherit; background: rgb(128 128 128 / 20%); }
+.secondary-home__nav { position: fixed; z-index: 100; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; }
+.secondary-home__dot { display: grid; place-items: center; width: 28px; height: 32px; color: #fff; }
+.secondary-home__dot span { display: block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .45; box-shadow: 0 0 2px #555; }
+.secondary-home__dot[aria-current="true"] span { opacity: 1; transform: scale(1.3); }
+.secondary-home__nav--dark .secondary-home__dot { color: #111; }
+.secondary-home__nav[hidden] { display: none; }
+.secondary-home a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* Keep Eora's working navigation, search, account and cart above the photos. */
+.eora-secondary-home .head-main {
+  --secondary-header-ink: #fff;
+  --header-foreground: var(--secondary-header-ink);
+  position: fixed !important;
+  top: var(--eora-selly-alert-height, 0px) !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  color: var(--secondary-header-ink) !important;
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+}
+.eora-secondary-home .head-main .head-logo-row { background: transparent !important; }
+.eora-secondary-home .head-main .head-logo-row .svg-icon-text,
+.eora-secondary-home .head-main .head-logo-row .btn-utility,
+.eora-secondary-home .head-main .head-logo-row .nav-list > .nav-item > .nav-list-link { color: var(--secondary-header-ink) !important; fill: currentColor !important; }
+.eora-secondary-home .head-main .logo-img { filter: brightness(0) invert(1); }
+.eora-secondary-home .head-main.secondary-home__header--dark,
+.eora-secondary-home .head-main.secondary-home__header--solid,
+.eora-secondary-home .head-main:focus-within { --secondary-header-ink: #111; }
+.eora-secondary-home .head-main.secondary-home__header--dark .logo-img,
+.eora-secondary-home .head-main.secondary-home__header--solid .logo-img,
+.eora-secondary-home .head-main:focus-within .logo-img { filter: brightness(0); }
+.eora-secondary-home .head-main.secondary-home__header--solid,
+.eora-secondary-home .head-main:focus-within { background: #fff !important; }
+@media (hover: hover) {
+  .eora-secondary-home .head-main:hover { --secondary-header-ink: #111; background: #fff !important; }
+  .eora-secondary-home .head-main:hover .logo-img { filter: brightness(0); }
+}
+@media (max-width: 767px) {
+  .secondary-home__banner { min-height: 420px; }
+  .secondary-home__content { gap: 16px; padding: 120px 40px 64px; }
+  .secondary-home__title { font-size: clamp(40px, 11vw, 72px); }
+  .secondary-home__button { margin-top: 12px; padding: 12px 20px; }
+  .secondary-home__nav { right: max(4px, env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secondary-home__button { transition: none; }
+}
+
+.eora-secondary-home .head-main::before { display: none; }
+.eora-secondary-home .head-main .eora-menu__desktop { --header-foreground: #111; }
+.eora-secondary-home.eora-menu-open .head-main { --secondary-header-ink: #111; background: #fff !important; }
+.eora-secondary-home.eora-menu-open .head-main .logo-img { filter: brightness(0); }

@@ -276,3 +276,11 @@ campaign_page_10_community_enabled = 1
 campaign_page_10_community_title_pt = Quem usa Eora
 campaign_page_10_community_subtitle_pt = Nossa comunidade
 campaign_page_10_categories_enabled = 1
+
+home_secondary_enabled = 0
+home_secondary_1_position = center
+home_secondary_1_contrast = light
+home_secondary_2_position = center
+home_secondary_2_contrast = light
+home_secondary_3_position = center
+home_secondary_3_contrast = light

@@ -383,6 +383,142 @@ Encabezado
 		name = header_action_02_url
 		description = Link
 
+Home secundária
+	meta
+		icon = home
+		advanced = false
+	description
+		description = Home temporária com 3 banners de tela inteira em sequência, menu sobre as imagens e navegação lateral, como na referência TIG. Ao desativar, a home anterior volta com todos os cadastros preservados. Salve/publice as alterações do tema para aplicar.
+	checkbox
+		name = home_secondary_enabled
+		description = Ativar Home secundária
+	description
+		description = Cadastre uma imagem em cada banner. Cada campo usa somente a primeira foto. Banners sem foto ficam ocultos; se nenhum tiver foto, a home anterior permanece para evitar uma página vazia.
+	description
+		description = Desktop: recomendado 3840 × 2160 px (16:9), mínimo 1920 × 1080 px. Celular: recomendado 1600 × 2844 px (9:16), mínimo 1080 × 1920 px. Use JPG de alta qualidade ou WebP e exporte a partir do original; ampliar uma foto pequena não recupera nitidez. A imagem original é utilizada sem redução pelo tema.
+	description
+		description = Os banners preenchem toda a largura e a altura da tela, sem deformar ou deixar faixas. Telas com proporções diferentes recortam as bordas; mantenha o assunto principal na região central e deixe o topo livre para o menu. Use os campos de texto e botão em vez de gravá-los na foto. A foto de celular é opcional, mas recomendada para evitar cortes excessivos.
+	collapse
+		title = Banner 1
+	gallery
+		name = home_secondary_1_desktop
+		gallery_image = Banner 1 — Desktop: 3840 × 2160 px (16:9). Envie uma foto.
+		gallery_width = 3840
+		gallery_height = 2160
+	gallery
+		name = home_secondary_1_mobile
+		gallery_image = Banner 1 — Celular: 1600 × 2844 px (9:16). Envie uma foto.
+		gallery_width = 1600
+		gallery_height = 2844
+	text
+		name = home_secondary_1_eyebrow
+		description = Texto pequeno acima do título (opcional)
+	text
+		name = home_secondary_1_title
+		description = Título central (opcional)
+	text
+		name = home_secondary_1_button
+		description = Texto do botão (opcional; padrão: Descubra mais)
+	text
+		name = home_secondary_1_link
+		description = Link do banner e botão (ex.: /bolsas-eora/)
+	text
+		name = home_secondary_1_alt
+		description = Descrição da imagem para acessibilidade
+	dropdown
+		name = home_secondary_1_position
+		description = Posição do assunto principal na foto
+		values
+			center = Centro
+			left = Esquerda
+			right = Direita
+	dropdown
+		name = home_secondary_1_contrast
+		description = Cor dos textos sobre a foto
+		values
+			light = Branco
+			dark = Preto
+	collapse
+		title = Banner 2
+	gallery
+		name = home_secondary_2_desktop
+		gallery_image = Banner 2 — Desktop: 3840 × 2160 px (16:9). Envie uma foto.
+		gallery_width = 3840
+		gallery_height = 2160
+	gallery
+		name = home_secondary_2_mobile
+		gallery_image = Banner 2 — Celular: 1600 × 2844 px (9:16). Envie uma foto.
+		gallery_width = 1600
+		gallery_height = 2844
+	text
+		name = home_secondary_2_eyebrow
+		description = Texto pequeno acima do título (opcional)
+	text
+		name = home_secondary_2_title
+		description = Título central (opcional)
+	text
+		name = home_secondary_2_button
+		description = Texto do botão (opcional; padrão: Descubra mais)
+	text
+		name = home_secondary_2_link
+		description = Link do banner e botão (ex.: /bolsas-eora/)
+	text
+		name = home_secondary_2_alt
+		description = Descrição da imagem para acessibilidade
+	dropdown
+		name = home_secondary_2_position
+		description = Posição do assunto principal na foto
+		values
+			center = Centro
+			left = Esquerda
+			right = Direita
+	dropdown
+		name = home_secondary_2_contrast
+		description = Cor dos textos sobre a foto
+		values
+			light = Branco
+			dark = Preto
+	collapse
+		title = Banner 3
+	gallery
+		name = home_secondary_3_desktop
+		gallery_image = Banner 3 — Desktop: 3840 × 2160 px (16:9). Envie uma foto.
+		gallery_width = 3840
+		gallery_height = 2160
+	gallery
+		name = home_secondary_3_mobile
+		gallery_image = Banner 3 — Celular: 1600 × 2844 px (9:16). Envie uma foto.
+		gallery_width = 1600
+		gallery_height = 2844
+	text
+		name = home_secondary_3_eyebrow
+		description = Texto pequeno acima do título (opcional)
+	text
+		name = home_secondary_3_title
+		description = Título central (opcional)
+	text
+		name = home_secondary_3_button
+		description = Texto do botão (opcional; padrão: Descubra mais)
+	text
+		name = home_secondary_3_link
+		description = Link do banner e botão (ex.: /bolsas-eora/)
+	text
+		name = home_secondary_3_alt
+		description = Descrição da imagem para acessibilidade
+	dropdown
+		name = home_secondary_3_position
+		description = Posição do assunto principal na foto
+		values
+			center = Centro
+			left = Esquerda
+			right = Direita
+	dropdown
+		name = home_secondary_3_contrast
+		description = Cor dos textos sobre a foto
+		values
+			light = Branco
+			dark = Preto
+
 Página de inicio
 	meta
 		icon = home
