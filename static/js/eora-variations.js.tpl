@@ -130,7 +130,7 @@
     }
 
     function getVariationLink(target) {
-        if (!target || !target.closest || isCustomProduct()) return null;
+        if (!target || !target.closest || window.__eoraTessaLinkedVariants || isCustomProduct()) return null;
         var link = target.closest(variantSelector);
         if (!link || link.closest('.eora-product-wrap')) return null;
         try {
@@ -253,7 +253,7 @@
     }
 
     function bindPrefetches() {
-        if (isCustomProduct()) return;
+        if (window.__eoraTessaLinkedVariants || isCustomProduct()) return;
         rememberVariants(document);
         renderKnownVariants(document, normalizePath(window.location.href));
 
@@ -373,5 +373,5 @@
         }
     }
 
-    if (!isCustomProduct()) loadModelVariants();
+    if (!window.__eoraTessaLinkedVariants && !isCustomProduct()) loadModelVariants();
 })();
