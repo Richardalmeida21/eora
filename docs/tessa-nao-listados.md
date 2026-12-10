@@ -1,11 +1,12 @@
 # Cores não listadas da Tessa Bag
 
-As sete Tessas do lançamento usam um cadastro explícito de links, fotos e IDs em `static/js/tessa-linked-variants.js.tpl`. Todas possuem a tag `tessabag`; essa tag é mantida, mas não é usada para descobrir os produtos na busca pública, pois produtos não listados ficam fora dela.
+As oito Tessas do lançamento usam um cadastro explícito de links, fotos e IDs em `static/js/tessa-linked-variants.js.tpl`. Todas possuem a tag `tessabag`; essa tag é mantida, mas não é usada para descobrir os produtos na busca pública, pois produtos não listados ficam fora dela.
 
-O código é incluído por `layouts/layout.tpl` somente nos sete IDs cadastrados. Em cada página, apresenta todas as cores na mesma ordem, destaca a cor atual e mantém links HTML reais para as demais. A visibilidade, o noindex, o preço, o estoque e o formulário de compra não são alterados. A lista substitui a resposta parcial do script legado do layout, inclusive quando ele termina de carregar depois.
+O código é incluído por `layouts/layout.tpl` somente nos oito IDs cadastrados. Em cada página, apresenta todas as cores na mesma ordem, destaca a cor atual e mantém links HTML reais para as demais. A visibilidade, o noindex, o preço, o estoque e o formulário de compra não são alterados. A lista substitui a resposta parcial do script legado do layout, inclusive quando ele termina de carregar depois.
 
 | ID | Link após `/produtos/` | Cor |
 | --- | --- | --- |
+| 382916813 | tessa-bag-ponyhair-prata/ | Ponyhair / Prata (primeira opção) |
 | 386752981 | tessa-bag-preto-croco-prata/ | Preto croco / Prata |
 | 386752720 | tessa-bag-off-white-croco-prata/ | Off-white croco / Prata |
 | 386368229 | tessa-bag-offwhite-croco-dourado/ | Off-white croco / Dourado |
@@ -14,11 +15,11 @@ O código é incluído por `layouts/layout.tpl` somente nos sete IDs cadastrados
 | 386366087 | tessa-bag-piton-malagueta-dourado/ | Píton malagueta / Dourado |
 | 386365036 | tessa-bag-preta-croco-dourado/ | Preto croco / Dourado |
 
-As URLs e as fotos foram verificadas nas páginas diretas em 09/12/2026. Na própria cor, a miniatura usa os metadados atuais da página; as outras seis usam as fotos verificadas do cadastro. Uma miniatura indisponível mantém o nome e o link da cor.
+As URLs e as fotos foram verificadas nas páginas diretas em 09/12/2026. Na própria cor, a miniatura usa os metadados atuais da página; as outras sete usam as fotos verificadas do cadastro. Uma miniatura indisponível mantém o nome e o link da cor.
 
 ## Manutenção
 
-Este cadastro atende às sete URLs fornecidas. Acrescentar uma nova cor, alterar uma URL, trocar as fotos cadastradas ou retirar uma cor do lançamento requer atualizar o registro. Novos IDs também devem entrar na condição do layout. A tag sozinha não inclui automaticamente produtos não listados novos. Para uma descoberta automática por tags, é necessária uma fonte de catálogo que inclua os não listados, como uma integração administrativa autenticada.
+Este cadastro atende às oito URLs fornecidas. Acrescentar uma nova cor, alterar uma URL, trocar as fotos cadastradas ou retirar uma cor do lançamento requer atualizar o registro. Novos IDs também devem entrar na condição do layout. A tag sozinha não inclui automaticamente produtos não listados novos. Para uma descoberta automática por tags, é necessária uma fonte de catálogo que inclua os não listados, como uma integração administrativa autenticada.
 
 Validação automatizada: `node --test .github/tests/tessa-linked-variants.cjs` (NODE_PATH com jsdom e twig). O deploy já executa esse teste junto aos testes existentes do tema.
 

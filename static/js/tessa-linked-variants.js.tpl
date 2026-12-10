@@ -1,9 +1,10 @@
 /* Tessa's launch family: direct links also work while products are unlisted.
-   This file is included only on the seven registered product pages. */
+   This file is included only on the eight registered product pages. */
 (function () {
     'use strict';
     if (window.__eoraTessaLinkedVariants) return;
     var family = [
+        {id: 382916813, slug: 'tessa-bag-ponyhair-prata', name: 'Ponyhair / Prata', image: 'still-tessa-prata-frente-bb89354fb978f77b1317966772376548-1024-1024.webp'},
         {id: 386752981, slug: 'tessa-bag-preto-croco-prata', name: 'Preto croco / Prata', image: 'still-tessa-preta-prata-frente-f039db524ae4869ecb17968430343847-1024-1024.webp'},
         {id: 386752720, slug: 'tessa-bag-off-white-croco-prata', name: 'Off-white croco / Prata', image: 'still-tessa-off-white-prata-frente-d459350da7cdeb4dbc17968430569311-1024-1024.webp'},
         {id: 386368229, slug: 'tessa-bag-offwhite-croco-dourado', name: 'Off-white croco / Dourado', image: 'still-tessa-off-white-frente-1808e1ca217359781817966784732533-1024-1024.webp'},
