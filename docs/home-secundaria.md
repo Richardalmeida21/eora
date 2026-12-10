@@ -27,8 +27,10 @@ O fluxo automatizado de publicação executa os testes da alternância, restaura
 
 1. Envie os banners e ajuste textos/links no painel **Home secundária**.
 2. Salve as alterações mantendo **Ativar Home secundária** desmarcado.
-3. Clique em **Preview da Home secundária ↗** no mesmo painel. Abre uma nova aba da loja em `/?eora_home_preview=1`.
+3. Clique em **Preview da Home secundária ↗** no mesmo painel. Abre uma nova aba da loja em `/?exit_preview_theme_installation=1&eora_home_preview=1`.
 4. Confira fotos, enquadramento, botões, animação e as demais seções depois do terceiro banner. Após novas edições, salve e atualize a aba.
 5. Marque a ativação somente quando estiver tudo aprovado.
 
 A prévia renderiza os mesmos templates, CSS e JavaScript usados quando a opção está ativa, com os valores salvos. Não altera configurações, cookies ou armazenamento local, nem persiste a seleção ao abrir a home normal. A URL funciona como link de revisão (não é uma página privada autenticada). O endereço de prévia recebe `noindex, nofollow, noarchive`; sem imagens salvas, exibe uma orientação em vez de fingir que a home atual é a nova. Edições não salvas no personalizador ainda não ficam disponíveis nessa nova aba.
+
+O link do painel inclui a saída nativa de rascunhos (`exit_preview_theme_installation=1`) para evitar que uma sessão de revisão de outro tema carregue uma cópia antiga sem o preview secundário. O quadro do editor continua refletindo o estado da ativação; use o link Preview para conferir os banners antes de ativar.

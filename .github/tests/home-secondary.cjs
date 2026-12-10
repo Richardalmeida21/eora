@@ -191,11 +191,20 @@ test('preview without saved images explains what is missing while the public hom
 });
 test('panel preview opens the saved storefront in a new tab and the full layout uses the same preview guard', () => {
     const schema = read('config/settings.txt');
-    assert.match(schema, /href='https:\/\/www\.eoraeyewear\.com\/\?eora_home_preview=1' target='_blank' rel='noopener noreferrer'/);
+    assert.match(schema, /href='https:\/\/www\.eoraeyewear\.com\/\?exit_preview_theme_installation=1&amp;eora_home_preview=1' target='_blank' rel='noopener noreferrer'/);
     assert.match(schema, /Mudanças ainda não salvas não aparecem/);
     const layout = read('layouts/layout.tpl');
     const guard = layout.match(/\{% set is_secondary_home_preview[^\n]+\n\{% set is_secondary_home =[^\n]+/)[0];
     for (const file of ['templates/home.tpl', 'snipplets/templates/home.tpl']) assert.ok(read(file).includes(guard));
     assert.ok(layout.includes('{% if is_secondary_home_preview %}<meta name="robots" content="noindex, nofollow, noarchive">'));
     assert.ok(layout.includes('{% if is_secondary_home_preview %}Prévia da Home secundária'));
+});
+
+test('preview link explicitly exits stale platform draft sessions and keeps the secondary preview parameter', () => {
+    const schema = read('config/settings.txt');
+    const href = schema.match(/href='([^']+)'[^\n]*Preview da Home secundária/)[1].replaceAll('&amp;', '&');
+    const url = new URL(href);
+    assert.equal(url.searchParams.get('exit_preview_theme_installation'), '1');
+    assert.equal(url.searchParams.get('eora_home_preview'), '1');
+    assert.equal(url.searchParams.has('preview_theme_installation_id'), false);
 });
