@@ -35,6 +35,7 @@ jobs:
           node .github/scripts/stage-theme-dependencies.cjs
 
       - name: Deploy theme changes
+        if: ${{ !contains(github.event.head_commit.message, '[secondary-home-recovery]') }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftp.nuvemshop.com.br
@@ -43,6 +44,7 @@ jobs:
           protocol: ftps
           server-dir: /
           exclude: |
+            **/config/data.json
             **/.git*
             **/.git*/**
             **/.github/**
@@ -51,3 +53,73 @@ jobs:
             **/product-name-pt-v2-data.tpl
             **/product-name-pt-v2-data.backup.tpl
             **/.product-name-pt-v2-data.pending.tpl
+
+      - name: Publish verified secondary home files only
+        if: ${{ contains(github.event.head_commit.message, '[secondary-home-recovery]') }}
+        env:
+          NODE_PATH: ${{ runner.temp }}/eora-secondary-publisher/node_modules
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/eora-secondary-publisher" --no-audit --no-fund --ignore-scripts basic-ftp@6.2.3
+          node <<'JS'
+          'use strict';
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const {Writable} = require('node:stream');
+          // Explicit recovery set. Never upload merchant data or replay a full theme sync.
+          const files = ['static/css/home-secondary.css', 'static/js/home-secondary.js', 'snipplets/home/home-secondary.tpl', 'config/settings.txt', 'layouts/layout.tpl'];
+          const hash = data => crypto.createHash('sha256').update(data).digest('hex');
+          async function digest(client, name) {
+              const chunks = []; let bytes = 0;
+              await client.downloadTo(new Writable({write(chunk, encoding, done) {
+                  bytes += chunk.length;
+                  if (bytes > 2000000) return done(new Error('Unexpected template size'));
+                  chunks.push(Buffer.from(chunk)); done();
+              }}), name);
+              return hash(Buffer.concat(chunks));
+          }
+          async function publishFile(client, file, root) {
+              if (!files.includes(file)) throw new Error('File not allowed');
+              const local = path.join(root, file), content = fs.readFileSync(local);
+              if (!content.length || content.length > 2000000) throw new Error('Invalid local template');
+              const expected = hash(content), base = path.posix.basename(file), ext = path.posix.extname(base), stem = base.slice(0, -ext.length);
+              const staging = '.' + stem + '.secondary-pending' + ext, backup = '.' + stem + '.secondary-backup' + ext;
+              await client.cd('/' + path.posix.dirname(file));
+              const exists = (await client.list()).some(entry => entry.name === base);
+              if (exists && await digest(client, base) === expected) return 'unchanged';
+              await client.uploadFrom(local, staging);
+              if (await digest(client, staging) !== expected) throw new Error('Staged file verification failed');
+              if (exists) { await client.remove(backup, true); await client.rename(base, backup); }
+              try { await client.rename(staging, base); }
+              catch (error) {
+                  if (exists) await client.rename(backup, base);
+                  throw error;
+              }
+              return 'published';
+          }
+          async function main() {
+              const {Client} = require('basic-ftp');
+              for (const file of files) {
+                  let complete = false;
+                  for (let attempt = 1; attempt <= 4; attempt++) {
+                      const client = new Client(30000);
+                      try {
+                          await client.access({host: 'ftp.nuvemshop.com.br', user: process.env.FTP_USER, password: process.env.FTP_PASSWORD, secure: true, secureOptions: {minVersion: 'TLSv1.2'}});
+                          console.log(file + ': ' + await publishFile(client, file, process.cwd()));
+                          complete = true; break;
+                      } catch (error) {
+                          const code = Number(error.code);
+                          console.log(file + ': attempt ' + attempt + ' failed (' + (Number.isFinite(code) ? code : error.name) + ')');
+                          if (attempt === 4) throw error;
+                      } finally { client.close(); }
+                      await new Promise(resolve => setTimeout(resolve, 2000));
+                  }
+                  if (!complete) throw new Error('Incomplete publication');
+              }
+              console.log('Verified publication complete; config/data.json was not accessed.');
+          }
+          main().catch(error => {console.error(error.message); process.exitCode = 1;});
+          JS
+
