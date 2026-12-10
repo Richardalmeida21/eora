@@ -5,7 +5,8 @@
     {% set mobile = attribute(settings, 'home_secondary_' ~ n ~ '_mobile') | first %}
     {% if desktop.image or mobile.image %}{% set secondary_home_has_images = true %}{% endif %}
 {% endfor %}
-{% set is_secondary_home = template == 'home' and settings.home_secondary_enabled and secondary_home_has_images %}
+{% set is_secondary_home_preview = template == 'home' and params.eora_home_preview == '1' %}
+{% set is_secondary_home = template == 'home' and (settings.home_secondary_enabled or is_secondary_home_preview) and secondary_home_has_images %}
 {# Detect presence of features that remove empty placeholders #}
 
 {% set has_main_slider = settings.slider and settings.slider is not empty %}
@@ -50,6 +51,13 @@
 
 {% set newArray = [] %}
 <div class="js-home-sections-container">
+    {% if is_secondary_home_preview and not secondary_home_has_images %}
+        <div class="container py-5" role="status" data-secondary-preview-empty>
+            <h1>Prévia da Home secundária</h1>
+            <p>Nenhum banner salvo ainda. Cadastre e salve pelo menos uma imagem em Home secundária, mantendo a ativação desmarcada. Depois, abra o Preview novamente.</p>
+            <p>Abaixo está a home atual da loja.</p>
+        </div>
+    {% endif %}
 	{% if is_secondary_home %}{% include 'snipplets/home/home-secondary.tpl' %}{% endif %}
 	{% for i in 1..25 %}
 		{% set section = 'home_order_position_' ~ i %}

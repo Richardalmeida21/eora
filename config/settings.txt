@@ -392,6 +392,10 @@ Home secundária
 	checkbox
 		name = home_secondary_enabled
 		description = Ativar Home secundária
+	subtitle
+		subtitle = <a href='https://www.eoraeyewear.com/?eora_home_preview=1' target='_blank' rel='noopener noreferrer'><strong>Preview da Home secundária ↗</strong></a>
+	description
+		description = Para conferir antes de ativar: envie os banners e salve as alterações com Ativar Home secundária desmarcado. Depois clique em Preview da Home secundária. A prévia abre em outra aba com os banners salvos, as animações e o restante da loja. Mudanças ainda não salvas não aparecem; salve e atualize a aba para revisar. Abrir o Preview não ativa a home para os visitantes.
 	description
 		description = Cadastre uma imagem em cada banner. Cada campo usa somente a primeira foto. Banners sem foto ficam ocultos; se nenhum tiver foto, a home anterior permanece para evitar uma página vazia.
 	description

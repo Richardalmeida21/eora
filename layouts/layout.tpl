@@ -10,7 +10,8 @@
     {% set mobile = attribute(settings, 'home_secondary_' ~ n ~ '_mobile') | first %}
     {% if desktop.image or mobile.image %}{% set secondary_home_has_images = true %}{% endif %}
 {% endfor %}
-{% set is_secondary_home = template == 'home' and settings.home_secondary_enabled and secondary_home_has_images %}
+{% set is_secondary_home_preview = template == 'home' and params.eora_home_preview == '1' %}
+{% set is_secondary_home = template == 'home' and (settings.home_secondary_enabled or is_secondary_home_preview) and secondary_home_has_images %}
 {# Slider and video presence for header transparency check #}
 {% if template == 'home' %}
     {% set has_main_slider = settings.slider and settings.slider is not empty %}
@@ -24,6 +25,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:fb="http://www.facebook.com/2008/fbml" xmlns:og="http://opengraphprotocol.org/schema/" lang="{% for language in languages %}{% if language.active %}{{ language.lang }}{% endif %}{% endfor %}">
     <head>
+        {% if is_secondary_home_preview %}<meta name="robots" content="noindex, nofollow, noarchive">{% endif %}
         {% if template == 'product' %}<script>{% include 'static/js/product-video-commerce.js.tpl' %}</script>{% endif %}
         {% if template == 'page' and (page.handle == 'favoritosdamarcela' and not settings.marcela_launch_ready) %}<meta name="robots" content="noindex, nofollow">{% endif %}
         <link rel="preconnect" href="{{ store_resource_hints }}" />
@@ -37,7 +39,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{% if template == 'search' and params.eora_preorder == '1' %}Pré-venda | {{ store.name }}{% else %}{{ page_title }}{% endif %}</title>
+        <title>{% if is_secondary_home_preview %}Prévia da Home secundária | {{ store.name }}{% elseif template == 'search' and params.eora_preorder == '1' %}Pré-venda | {{ store.name }}{% else %}{{ page_title }}{% endif %}</title>
         {# Descrições com código/configurações não podem virar texto de compartilhamento. #}
         {% set oe_description_source = product.description | default('') | lower %}
         {% set oe_custom_product_meta = template == 'product' and ('<script' in oe_description_source or '<style' in oe_description_source or '<table' in oe_description_source) %}
@@ -348,7 +350,7 @@
         <script>if (window.LS && LS.currency && LS.currency.code === 'BRL') document.documentElement.classList.add('eora-commerce-brl');</script>
 
         {# Martz must load after the GTM/GA4 integrations injected above. #}
-        {% if not params.preview %}
+        {% if not params.preview and not is_secondary_home_preview %}
             {% include "snipplets/martz-data-layer.tpl" %}
         {% endif %}
 
@@ -376,7 +378,7 @@
             };
 
             {# Do not record editing sessions inside the layout preview. #}
-            {% if not params.preview %}
+            {% if not params.preview and not is_secondary_home_preview %}
             (function(c,l,a,r,i,t,y){
                 c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
                 t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
@@ -385,7 +387,7 @@
             {% endif %}
         </script>
 
-        {% if not params.preview %}
+        {% if not params.preview and not is_secondary_home_preview %}
         <!-- TikTok Pixel Code -->
         <script>
             !function (w, d, t) {
@@ -431,7 +433,7 @@
                 max-width: 100% !important;
             }
         </style>
-        {# Secondary home: Banner-only replacement and next-section preview revision 20261210-2. #}
+        {# Secondary home: Banner-only replacement and next-section preview and panel preview revision 20261210-3. #}
         {% if is_secondary_home %}<style>{% include 'static/css/home-secondary.css' %}</style>{% endif %}
     </head>
     <body class="{% if is_secondary_home %}eora-secondary-home {% endif %}js-head-offset {% if not is_home_page %}head-offset-active{% else %}head-offset-transparent{% endif %} {% if settings.ad_bar %}has-ad-bar{% endif %} {% if is_on_campaign_page %}template-campaign-page{% endif %} template-{{ template }}">

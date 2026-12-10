@@ -16,7 +16,7 @@ for (const file of ['static/js/home-secondary.js', 'snipplets/home/home-secondar
 Twig.twig({id: 'snipplets/home/home-section-switch.tpl', data: '<div data-original-home>{{ section_select }}</div>'});
 Twig.twig({id: 'snipplets/svg/empty-placeholders.tpl', data: ''});
 const homes = ['templates/home.tpl', 'snipplets/templates/home.tpl'].map(file => Twig.twig({data: read(file), allowInlineIncludes: true, rethrow: true}));
-const render = (settings, index = 0, template = 'home') => homes[index].render({settings, template, params: {}, store: {}});
+const render = (settings, index = 0, template = 'home', params = {}) => homes[index].render({settings, template, params, store: {}});
 function settings() {
     const data = {home_secondary_enabled: true, home_order_position_1: 'slider', home_order_position_2: 'CARROSSEL_TEXT', home_order_position_3: 'products', home_order_position_4: 'institutional', home_order_position_5: 'LOOKS', home_order_position_6: 'products', slider: [{image: 'old.jpg'}]};
     for (let n = 1; n <= 3; n++) Object.assign(data, {
@@ -163,4 +163,39 @@ test('banner height leaves a bounded glimpse of the following content without tr
     assert.ok(css.includes('height: calc(100svh - clamp(24px, 4svh, 48px))'));
     assert.ok(css.includes('height: calc(100vh - clamp(24px, 4vh, 48px))'));
     assert.doesNotMatch(css, /scroll-snap-type|overflow-y:\s*hidden/);
+});
+
+test('preview renders the exact activated home without enabling it or persisting into normal requests', () => {
+    for (let index = 0; index < homes.length; index++) {
+        const data = settings();
+        data.home_secondary_enabled = false;
+        const before = JSON.stringify(data);
+        const preview = render(data, index, 'home', {eora_home_preview: '1'});
+        assert.equal(parse(preview).querySelectorAll('[data-secondary-banner]').length, 3);
+        assert.equal(preview, render({...data, home_secondary_enabled: true}, index));
+        assert.equal(JSON.stringify(data), before);
+        assert.equal(parse(render(data, index)).querySelector('[data-secondary-home]'), null);
+        for (const value of ['0', 'true', '']) assert.equal(parse(render(data, index, 'home', {eora_home_preview: value})).querySelector('[data-secondary-home]'), null);
+        assert.equal(parse(render(data, index, 'product', {eora_home_preview: '1'})).querySelector('[data-secondary-home]'), null);
+    }
+});
+test('preview without saved images explains what is missing while the public home has no preview message', () => {
+    for (let index = 0; index < homes.length; index++) {
+        const data = {home_secondary_enabled: false, home_order_position_1: 'slider'};
+        const preview = parse(render(data, index, 'home', {eora_home_preview: '1'}));
+        assert.match(preview.querySelector('[data-secondary-preview-empty]').textContent, /Nenhum banner salvo/);
+        assert.ok(preview.querySelector('[data-original-home]'));
+        assert.equal(preview.querySelector('[data-secondary-home]'), null);
+        assert.equal(parse(render(data, index)).querySelector('[data-secondary-preview-empty]'), null);
+    }
+});
+test('panel preview opens the saved storefront in a new tab and the full layout uses the same preview guard', () => {
+    const schema = read('config/settings.txt');
+    assert.match(schema, /href='https:\/\/www\.eoraeyewear\.com\/\?eora_home_preview=1' target='_blank' rel='noopener noreferrer'/);
+    assert.match(schema, /Mudanças ainda não salvas não aparecem/);
+    const layout = read('layouts/layout.tpl');
+    const guard = layout.match(/\{% set is_secondary_home_preview[^\n]+\n\{% set is_secondary_home =[^\n]+/)[0];
+    for (const file of ['templates/home.tpl', 'snipplets/templates/home.tpl']) assert.ok(read(file).includes(guard));
+    assert.ok(layout.includes('{% if is_secondary_home_preview %}<meta name="robots" content="noindex, nofollow, noarchive">'));
+    assert.ok(layout.includes('{% if is_secondary_home_preview %}Prévia da Home secundária'));
 });

@@ -22,3 +22,13 @@ Banners sem foto não são renderizados. Caso todos estejam vazios, a home anter
 ## Verificação
 
 O fluxo automatizado de publicação executa os testes da alternância, restauração, uploads responsivos, prioridade das imagens, campos do painel, escapes dos textos e indicadores com rolagem/redução de movimento, além das verificações existentes de campanhas e Marcela.
+
+## Preview sem ativar
+
+1. Envie os banners e ajuste textos/links no painel **Home secundária**.
+2. Salve as alterações mantendo **Ativar Home secundária** desmarcado.
+3. Clique em **Preview da Home secundária ↗** no mesmo painel. Abre uma nova aba da loja em `/?eora_home_preview=1`.
+4. Confira fotos, enquadramento, botões, animação e as demais seções depois do terceiro banner. Após novas edições, salve e atualize a aba.
+5. Marque a ativação somente quando estiver tudo aprovado.
+
+A prévia renderiza os mesmos templates, CSS e JavaScript usados quando a opção está ativa, com os valores salvos. Não altera configurações, cookies ou armazenamento local, nem persiste a seleção ao abrir a home normal. A URL funciona como link de revisão (não é uma página privada autenticada). O endereço de prévia recebe `noindex, nofollow, noarchive`; sem imagens salvas, exibe uma orientação em vez de fingir que a home atual é a nova. Edições não salvas no personalizador ainda não ficam disponíveis nessa nova aba.
