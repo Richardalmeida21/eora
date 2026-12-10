@@ -388,7 +388,7 @@ Home secundária
 		icon = home
 		advanced = false
 	description
-		description = Home temporária com 3 banners de tela inteira em sequência, menu sobre as imagens e navegação lateral, como na referência TIG. Ao desativar, a home anterior volta com todos os cadastros preservados. Salve/publice as alterações do tema para aplicar.
+		description = Home temporária com 3 banners de tela inteira em sequência, menu sobre as imagens, navegação vertical e animação suave ao descer, como na referência TIG. Textos e botões seguem o estilo atual da Eora. Ao desativar, a home anterior volta com todos os cadastros preservados. Salve/publice as alterações do tema para aplicar.
 	checkbox
 		name = home_secondary_enabled
 		description = Ativar Home secundária
@@ -415,13 +415,13 @@ Home secundária
 		description = Texto pequeno acima do título (opcional)
 	text
 		name = home_secondary_1_title
-		description = Título central (opcional)
+		description = Título (opcional; vazio usa o texto do banner da home atual)
 	text
 		name = home_secondary_1_button
-		description = Texto do botão (opcional; padrão: Descubra mais)
+		description = Texto do botão (opcional; vazio usa o botão do banner da home atual)
 	text
 		name = home_secondary_1_link
-		description = Link do banner e botão (ex.: /bolsas-eora/)
+		description = Link do banner e botão (ex.: /bolsas-eora/; vazio usa o link do banner da home atual)
 	text
 		name = home_secondary_1_alt
 		description = Descrição da imagem para acessibilidade
@@ -455,13 +455,13 @@ Home secundária
 		description = Texto pequeno acima do título (opcional)
 	text
 		name = home_secondary_2_title
-		description = Título central (opcional)
+		description = Título (opcional; vazio usa o texto do banner da home atual)
 	text
 		name = home_secondary_2_button
-		description = Texto do botão (opcional; padrão: Descubra mais)
+		description = Texto do botão (opcional; vazio usa o botão do banner da home atual)
 	text
 		name = home_secondary_2_link
-		description = Link do banner e botão (ex.: /bolsas-eora/)
+		description = Link do banner e botão (ex.: /bolsas-eora/; vazio usa o link do banner da home atual)
 	text
 		name = home_secondary_2_alt
 		description = Descrição da imagem para acessibilidade
@@ -495,13 +495,13 @@ Home secundária
 		description = Texto pequeno acima do título (opcional)
 	text
 		name = home_secondary_3_title
-		description = Título central (opcional)
+		description = Título (opcional; vazio usa o texto do banner da home atual)
 	text
 		name = home_secondary_3_button
-		description = Texto do botão (opcional; padrão: Descubra mais)
+		description = Texto do botão (opcional; vazio usa o botão do banner da home atual)
 	text
 		name = home_secondary_3_link
-		description = Link do banner e botão (ex.: /bolsas-eora/)
+		description = Link do banner e botão (ex.: /bolsas-eora/; vazio usa o link do banner da home atual)
 	text
 		name = home_secondary_3_alt
 		description = Descrição da imagem para acessibilidade
