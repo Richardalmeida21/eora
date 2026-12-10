@@ -26,3 +26,9 @@ Validação automatizada: `node --test .github/tests/tessa-linked-variants.cjs` 
 ## Miniaturas no celular
 
 O script da descrição atribui a altura da faixa a `tvp.style.flexBasis`. Com `.eora-blg-strip` horizontal, o navegador usava esse valor como largura. Os recálculos seguintes mediam essa largura reduzida e estreitavam a faixa novamente. No mobile (até 768 px), o tema mantém a faixa pai em coluna; a trilha das fotos continua horizontal, com rolagem e sem encolher. A base flexível passa a representar a altura, como o dimensionamento da descrição espera. Desktop mantém a coluna original de miniaturas.
+
+## Galeria e experiência da Tessa
+
+No celular (até 768 px), a galeria mostra uma foto grande por vez em uma faixa com rolagem horizontal e encaixe nativo. As miniaturas abaixo ficam ocultas; indicadores discretos permitem escolher as fotos. As mesmas imagens cadastradas continuam disponíveis, com as galerias e controles do desktop preservados.
+
+As três fotos da experiência ficam sem gap nem padding entre si. Quando vêm imediatamente após o bloco do vídeo, o intervalo passa a 16 px no celular e 24 px no desktop, removendo a margem inferior extra do vídeo. Os ajustes ficam restritos aos oito produtos Tessa registrados.

@@ -135,3 +135,52 @@ test('the native model/prefetch script leaves the registered family alone and ma
         assert.equal(b.requests(), 0);
     } finally {b.w.close();}
 });
+
+test('Tessa mobile rail keeps every large photo, adds accessible navigation and preserves desktop gallery', async () => {
+    const b = fixture(1);
+    try {
+        const gallery = b.d.createElement('div'); gallery.className = 'eora-product-gallery';
+        gallery.innerHTML = '<div class="eora-blg-wrap"><div class="eora-blg-strip"><button>Thumbs</button></div><div class="eora-blg-main-wrap"><div class="eora-blg-track">' + ['front', 'side', 'back'].map(name => '<div class="eora-blg-slide"><img src="https://cdn.test/' + name + '.webp" alt="EORA"></div>').join('') + '</div></div></div>';
+        b.d.querySelector('.eora-product-wrap').prepend(gallery);
+        const original = gallery.querySelector('.eora-blg-wrap');
+        await flush(b);
+        const rail = gallery.querySelector('.eora-tessa-mobile-track');
+        assert.ok(rail);
+        assert.equal(rail.tabIndex, 0);
+        assert.equal(rail.getAttribute('role'), 'region');
+        assert.deepEqual([...rail.querySelectorAll('img')].map(e => e.src), ['front', 'side', 'back'].map(name => 'https://cdn.test/' + name + '.webp'));
+        assert.equal(gallery.querySelector('.eora-blg-wrap'), original);
+        assert.equal(original.querySelectorAll('.eora-blg-slide').length, 3);
+        const dots = gallery.querySelectorAll('.eora-tessa-mobile-dot');
+        assert.equal(dots.length, 3);
+        Object.defineProperty(rail, 'clientWidth', {value: 390});
+        let destination;
+        rail.scrollTo = options => {destination = options;};
+        dots[2].click(); assert.equal(destination.left, 780); assert.equal(destination.behavior, 'auto');
+        rail.scrollLeft = 390; rail.dispatchEvent(new b.w.Event('scroll')); await flush(b);
+        assert.equal(dots[1].getAttribute('aria-current'), 'true');
+        assert.equal(dots[0].hasAttribute('aria-current'), false);
+        await flush(b); assert.equal(gallery.querySelectorAll('[data-eora-tessa-gallery]').length, 1);
+        const styles = b.d.querySelector('style').textContent;
+        assert.ok(styles.includes('@media(max-width:768px)'));
+        assert.ok(styles.includes('.eora-product-wrap .eora-product-gallery>.eora-blg-wrap{display:none!important}'));
+        assert.ok(styles.includes('scroll-snap-type:x mandatory'));
+        assert.ok(styles.includes('.eora-tessa-mobile-slide{flex:0 0 100%!important'));
+    } finally {b.dom.window.close();}
+});
+test('experience photos join with no gap and only the adjacent video-to-photos spacing changes', async () => {
+    const b = fixture(1);
+    try {
+        const block = b.d.createElement('div');
+        block.innerHTML = '<div class="eora-section-bloco" id="unrelated"><p>Other section</p></div><div class="eora-section-bloco" id="video"><section class="eora-banner-produto"></section></div><div class="eora-section-bloco" id="models"><section class="eora-banners-3-videos"><div class="eora-b3v-track"><div class="eora-b3v-card"></div><div class="eora-b3v-card"></div><div class="eora-b3v-card"></div></div></section></div>';
+        b.d.querySelector('main').appendChild(block); await flush(b);
+        assert.ok(b.d.getElementById('video').classList.contains('eora-tessa-video-block'));
+        assert.ok(b.d.getElementById('models').classList.contains('eora-tessa-model-block'));
+        assert.equal(b.d.getElementById('unrelated').classList.contains('eora-tessa-video-block'), false);
+        assert.equal(b.d.querySelectorAll('.eora-b3v-card').length, 3);
+        const styles = b.d.querySelector('style').textContent;
+        assert.ok(styles.includes('.eora-tessa-product .eora-b3v-track{gap:0!important;padding:0!important}'));
+        assert.ok(styles.includes('.eora-tessa-product .eora-tessa-model-block{margin-top:16px!important}'));
+        assert.ok(styles.includes('.eora-tessa-product .eora-tessa-video-block>.eora-banner-produto{margin-bottom:0!important}'));
+    } finally {b.dom.window.close();}
+});

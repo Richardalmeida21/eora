@@ -742,7 +742,7 @@
                 } catch(err) {}
             }, true);
 
-            {# Registered Tessa family; Ponyhair first, revision 20261209-2. #}
+            {# Tessa family: mobile swipe gallery and joined model photos, revision 20261210-6. #}
             {% if template == 'product' and product.id in [382916813, 386752981, 386752720, 386368229, 386367728, 386367084, 386366087, 386365036] %}
                 {% include "static/js/tessa-linked-variants.js.tpl" %}
             {% endif %}
