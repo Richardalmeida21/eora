@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const source = read('static/js/tessa-linked-variants.js.tpl');
 const family = [
+    [382916813, 'tessa-bag-ponyhair-prata'],
     [386752981, 'tessa-bag-preto-croco-prata'],
     [386752720, 'tessa-bag-off-white-croco-prata'],
     [386368229, 'tessa-bag-offwhite-croco-dourado'],
@@ -55,7 +56,7 @@ function checkFamily(b, currentIndex, native = false) {
     assert.equal(b.d.querySelector('meta[name="robots"]').content, 'noindex,nofollow');
     return links;
 }
-test('all seven unlisted product pages show the full same family, the selected color and direct accessible links', () => {
+test('all eight unlisted product pages show the full same family, the selected color and direct accessible links', () => {
     family.forEach((_, index) => {
         const b = fixture(index);
         try {
@@ -65,11 +66,11 @@ test('all seven unlisted product pages show the full same family, the selected c
             b.originalForm.dispatchEvent(new b.w.Event('submit', {cancelable: true}));
             assert.equal(b.submits(), 1, 'Retain existing purchase listeners');
             const click = new b.w.MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true});
-            links[(index + 1) % 7].addEventListener('click', event => {
+            links[(index + 1) % family.length].addEventListener('click', event => {
                 assert.equal(event.defaultPrevented, false, 'Native link/open-in-new-tab gestures remain available');
                 event.preventDefault();
             });
-            links[(index + 1) % 7].dispatchEvent(click);
+            links[(index + 1) % family.length].dispatchEvent(click);
         } finally {b.w.close();}
     });
 });
@@ -80,7 +81,7 @@ test('late custom layouts replace the initial native selector and keep the corre
         b.d.querySelector('main').insertAdjacentHTML('beforeend', b.custom);
         await flush(b);
         const customGrid = b.d.querySelector('.eora-product-info [data-eora-linked-family]');
-        assert.equal(customGrid.querySelectorAll('a').length, 7);
+        assert.equal(customGrid.querySelectorAll('a').length, family.length);
         assert.equal(customGrid.querySelector('[aria-current]').getAttribute('href'), productPath(family[3][1]));
     } finally {b.w.close();}
 });
@@ -107,7 +108,7 @@ test('a missing thumbnail keeps its named link and does not retry forever', asyn
         image.dispatchEvent(new b.w.Event('error'));
         await flush(b);
         assert.equal(link.querySelector('img'), image);
-        assert.ok(link.textContent.includes('Preto croco / Prata'));
+        assert.ok(link.textContent.includes('Ponyhair / Prata'));
         assert.equal(link.getAttribute('href'), productPath(family[0][1]));
     } finally {b.w.close();}
 });
@@ -118,7 +119,7 @@ test('other products are unchanged and do not receive the Tessa launch data', ()
         assert.equal(b.d.querySelector('[data-eora-linked-family]'), null);
         assert.equal(b.d.querySelector('.eora-bolsa-var-item').textContent, 'partial result');
         const layout = read('layouts/layout.tpl');
-        const condition = layout.match(/{% if template == 'product' and product.id in \[386752981[^\n]+%}/)[0];
+        const condition = layout.match(/{% if template == 'product' and product.id in \[382916813[^\n]+%}/)[0];
         const selector = Twig.twig({data: condition + 'registered{% else %}other{% endif %}', rethrow: true});
         for (const [id] of family) assert.equal(selector.render({template: 'product', product: {id}}), 'registered');
         assert.equal(selector.render({template: 'product', product: {id: 1}}), 'other');
