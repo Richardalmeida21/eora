@@ -41,4 +41,4 @@
         </nav>
     {% endif %}
 </section>
-<script>{% include 'static/js/home-secondary.js' %}</script>
+{% if not secondary_defer_script %}<script>{% include 'static/js/home-secondary.js' %}</script>{% endif %}
