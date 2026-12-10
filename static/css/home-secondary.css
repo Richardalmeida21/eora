@@ -109,8 +109,8 @@ body.eora-secondary-home { padding-top: 0 !important; }
 .secondary-home__button { color: inherit !important; pointer-events: auto; text-decoration: none; }
 .secondary-home__banner--dark .secondary-home__button { border-color: currentColor !important; }
 /* Progressive enhancement: ordinary scrolling and readable banners without JS. */
-.secondary-home--animated .secondary-home__image { transform: scale(1.025); transition: transform 850ms cubic-bezier(.2,.65,.3,1); }
-.secondary-home--animated .secondary-home__content { opacity: 0; translate: 0 12px; transition: opacity 650ms ease, translate 650ms cubic-bezier(.2,.65,.3,1); }
+.secondary-home--animated .secondary-home__image { transform: scale(1.06); transition: transform 1000ms cubic-bezier(.2,.65,.3,1); }
+.secondary-home--animated .secondary-home__content { opacity: 0; translate: 0 22px; transition: opacity 650ms ease 100ms, translate 750ms cubic-bezier(.2,.65,.3,1) 100ms; }
 .secondary-home--animated .is-in-view .secondary-home__image { transform: scale(1); }
 .secondary-home--animated .is-in-view .secondary-home__content { opacity: 1; translate: 0 0; }
 .secondary-home__nav { position: fixed; z-index: 100; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; }

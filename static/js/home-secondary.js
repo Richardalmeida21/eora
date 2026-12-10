@@ -37,6 +37,73 @@
     function schedule() {
         if (!pending) { pending = true; window.requestAnimationFrame(update); }
     }
+    // Match the reference's 600ms panel passage, scoped to the hero only.
+    var motionFrame = 0, moving = false, wheelTime = -Infinity, wheelAmount = 0;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function moveTo(target) {
+        if (motionFrame) window.cancelAnimationFrame(motionFrame);
+        if (reducedMotion) { target.scrollIntoView({behavior: 'auto', block: 'start'}); return; }
+        var startY = window.scrollY || window.pageYOffset || 0;
+        var finishY = Math.max(0, startY + target.getBoundingClientRect().top);
+        var started;
+        moving = true;
+        function frame(now) {
+            if (started === undefined) started = now;
+            var t = Math.min(1, (now - started) / 600);
+            var ease = t * t * (3 - 2 * t);
+            window.scrollTo({top: startY + (finishY - startY) * ease, behavior: 'instant'});
+            if (t < 1) motionFrame = window.requestAnimationFrame(frame);
+            else { motionFrame = 0; moving = false; }
+        }
+        motionFrame = window.requestAnimationFrame(frame);
+    }
+    function neighbor(direction) {
+        // Let a visitor arriving from the content below reach the last banner first.
+        var last = banners[banners.length - 1];
+        if (!last || (direction < 0 && last.getBoundingClientRect().top < -8)) return null;
+        var current = 0, distance = Infinity;
+        banners.forEach(function (banner, index) {
+            var delta = Math.abs(banner.getBoundingClientRect().top);
+            if (delta < distance) { distance = delta; current = index; }
+        });
+        return banners[current + direction] || null;
+    }
+    if (!reducedMotion && banners.length > 1) {
+        root.addEventListener('wheel', function (event) {
+            if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
+            var now = Date.now(), continuing = now - wheelTime < 180;
+            wheelTime = now;
+            if (moving || (continuing && root.dataset.wheelGesture === 'used')) {
+                if (event.cancelable) event.preventDefault();
+                return;
+            }
+            if (!continuing) { wheelAmount = 0; delete root.dataset.wheelGesture; }
+            var next = neighbor(event.deltaY > 0 ? 1 : -1);
+            if (!next) return; // First/up and last/down remain ordinary document scrolling.
+            if (event.cancelable) event.preventDefault();
+            wheelAmount += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+            if (Math.abs(wheelAmount) >= 24) {
+                root.dataset.wheelGesture = 'used'; wheelAmount = 0; moveTo(next);
+            }
+        }, {passive: false});
+        var touch = null;
+        root.addEventListener('touchstart', function (event) {
+            touch = event.touches.length === 1 ? {x: event.touches[0].clientX, y: event.touches[0].clientY, delta: 0, next: null} : null;
+        }, {passive: true});
+        root.addEventListener('touchmove', function (event) {
+            if (!touch || event.touches.length !== 1) { touch = null; return; }
+            var dx = touch.x - event.touches[0].clientX;
+            touch.delta = touch.y - event.touches[0].clientY;
+            if (Math.abs(dx) > Math.abs(touch.delta)) { touch.next = null; return; }
+            touch.next = neighbor(touch.delta > 0 ? 1 : -1);
+            if ((touch.next || moving) && event.cancelable) event.preventDefault();
+        }, {passive: false});
+        root.addEventListener('touchend', function () {
+            if (touch && touch.next && Math.abs(touch.delta) >= 40 && !moving) moveTo(touch.next);
+            touch = null;
+        }, {passive: true});
+        root.addEventListener('touchcancel', function () { touch = null; }, {passive: true});
+    }
     Array.prototype.forEach.call(dots, function (dot) {
         dot.addEventListener('click', function (event) {
             // Preserve open-in-new-tab and other native link gestures.
@@ -44,14 +111,13 @@
             var target = document.getElementById(dot.getAttribute('href').slice(1));
             if (!target) return;
             event.preventDefault();
-            target.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+            moveTo(target);
         });
     });
     window.addEventListener('scroll', schedule, {passive: true});
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
     // Keep the original page readable when observers or animations are unavailable.
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if ('IntersectionObserver' in window && !reducedMotion) {
         var revealObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {

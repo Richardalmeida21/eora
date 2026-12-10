@@ -230,3 +230,63 @@ test('preview link explicitly exits stale platform draft sessions and keeps the 
     assert.equal(url.searchParams.get('eora_home_preview'), '1');
     assert.equal(url.searchParams.has('preview_theme_installation_id'), false);
 });
+
+test('a wheel gesture advances one panel in 600ms and releases document scrolling after the last banner', () => {
+    const dom = new JSDOM(render(settings()), {runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window, d = w.document, root = d.querySelector('[data-secondary-home]');
+    let y = 0, now = 1000, queue = [], frameId = 0;
+    Object.defineProperty(w, 'scrollY', {get: () => y});
+    w.Date.now = () => now;
+    w.matchMedia = () => ({matches: false});
+    w.requestAnimationFrame = callback => {queue.push(callback); return ++frameId;};
+    w.cancelAnimationFrame = () => {};
+    w.scrollTo = options => {y = options.top;};
+    root.getBoundingClientRect = () => ({bottom: 2700 - y});
+    [...root.querySelectorAll('[data-secondary-banner]')].forEach((e, i) => {e.getBoundingClientRect = () => ({top: i * 900 - y, bottom: (i + 1) * 900 - y});});
+    w.eval(read('static/js/home-secondary.js'));
+    const wheel = delta => {const e = new w.WheelEvent('wheel', {deltaY: delta, bubbles: true, cancelable: true}); root.dispatchEvent(e); return e;};
+    const frame = time => {const callbacks = queue; queue = []; callbacks.forEach(fn => fn(time));};
+    try {
+        assert.equal(wheel(-120).defaultPrevented, false, 'Above the first panel is native');
+        now += 300;
+        assert.equal(wheel(120).defaultPrevented, true);
+        frame(0); frame(300);
+        assert.ok(y > 0 && y < 900, 'Passage has an intermediate position');
+        assert.equal(wheel(120).defaultPrevented, true, 'Trackpad momentum cannot skip a banner');
+        frame(600); assert.equal(y, 900);
+        now += 300; wheel(120); frame(700); frame(1300); assert.equal(y, 1800);
+        now += 300; assert.equal(wheel(120).defaultPrevented, false, 'Continue to the existing store sections');
+        wheel(-120); frame(1400); frame(2000); assert.equal(y, 900, 'Upward passage also works');
+    } finally {w.close();}
+});
+test('reduced motion never intercepts wheel or touch scrolling', () => {
+    const dom = new JSDOM(render(settings()), {runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window, root = w.document.querySelector('[data-secondary-home]');
+    w.matchMedia = () => ({matches: true});
+    try {
+        w.eval(read('static/js/home-secondary.js'));
+        const e = new w.WheelEvent('wheel', {deltaY: 120, bubbles: true, cancelable: true}); root.dispatchEvent(e);
+        assert.equal(e.defaultPrevented, false);
+    } finally {w.close();}
+});
+
+test('vertical touch swipes move within the hero and release below the last banner', () => {
+    const dom = new JSDOM(render(settings()), {runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window, root = w.document.querySelector('[data-secondary-home]');
+    let y = 0, queue = [];
+    Object.defineProperty(w, 'scrollY', {get: () => y});
+    w.matchMedia = () => ({matches: false});
+    w.requestAnimationFrame = callback => {queue.push(callback); return 1;};
+    w.cancelAnimationFrame = () => {};
+    w.scrollTo = options => {y = options.top;};
+    root.getBoundingClientRect = () => ({bottom: 2700 - y});
+    [...root.querySelectorAll('[data-secondary-banner]')].forEach((e, i) => {e.getBoundingClientRect = () => ({top: i * 900 - y, bottom: (i + 1) * 900 - y});});
+    const touch = (name, clientY) => {const e = new w.Event(name, {bubbles: true, cancelable: true}); Object.defineProperty(e, 'touches', {value: name === 'touchend' ? [] : [{clientX: 100, clientY}]}); root.dispatchEvent(e); return e;};
+    try {
+        w.eval(read('static/js/home-secondary.js'));
+        touch('touchstart', 600); assert.equal(touch('touchmove', 450).defaultPrevented, true); touch('touchend');
+        let q = queue; queue = []; q.forEach(fn => fn(0)); q = queue; queue = []; q.forEach(fn => fn(600)); assert.equal(y, 900);
+        y = 1800; touch('touchstart', 600); assert.equal(touch('touchmove', 450).defaultPrevented, false); touch('touchend');
+        assert.equal(queue.length, 0);
+    } finally {w.close();}
+});
