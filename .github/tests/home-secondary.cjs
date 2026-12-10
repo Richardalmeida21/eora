@@ -18,7 +18,7 @@ Twig.twig({id: 'snipplets/svg/empty-placeholders.tpl', data: ''});
 const homes = ['templates/home.tpl', 'snipplets/templates/home.tpl'].map(file => Twig.twig({data: read(file), allowInlineIncludes: true, rethrow: true}));
 const render = (settings, index = 0, template = 'home') => homes[index].render({settings, template, params: {}, store: {}});
 function settings() {
-    const data = {home_secondary_enabled: true, home_order_position_1: 'slider', slider: [{image: 'old.jpg'}]};
+    const data = {home_secondary_enabled: true, home_order_position_1: 'slider', home_order_position_2: 'CARROSSEL_TEXT', home_order_position_3: 'products', home_order_position_4: 'institutional', home_order_position_5: 'LOOKS', home_order_position_6: 'products', slider: [{image: 'old.jpg'}]};
     for (let n = 1; n <= 3; n++) Object.assign(data, {
         ['home_secondary_' + n + '_desktop']: [{image: 'desktop-' + n + '.jpg'}],
         ['home_secondary_' + n + '_mobile']: [{image: 'mobile-' + n + '.jpg'}],
@@ -28,12 +28,15 @@ function settings() {
     return data;
 }
 const parse = html => new JSDOM(html).window.document;
-test('both home entry points switch exclusively, preserve the original configuration and restore it', () => {
+test('both home entry points replace only the slider, preserve the remaining sections and restore it', () => {
     for (let index = 0; index < homes.length; index++) {
         const data = settings(), before = JSON.stringify(data);
         let d = parse(render(data, index));
         assert.equal(d.querySelectorAll('[data-secondary-banner]').length, 3);
-        assert.equal(d.querySelector('[data-original-home]'), null);
+        assert.deepEqual([...d.querySelectorAll('[data-original-home]')].map(n => n.textContent).filter(Boolean), ['CARROSSEL_TEXT', 'products', 'institutional', 'LOOKS']);
+        const hero = d.querySelector('[data-secondary-home]');
+        const following = d.querySelector('[data-original-home]');
+        assert.ok(hero.compareDocumentPosition(following) & 4, 'The existing sections follow the third banner');
         assert.equal(JSON.stringify(data), before);
         data.home_secondary_enabled = false;
         d = parse(render(data, index));
@@ -153,4 +156,11 @@ test('scroll reveals each banner progressively and respects reduced motion', () 
             } else assert.equal(observed.length, 0);
         } finally {w.close();}
     }
+});
+
+test('banner height leaves a bounded glimpse of the following content without trapping scroll', () => {
+    const css = read('static/css/home-secondary.css');
+    assert.ok(css.includes('height: calc(100svh - clamp(24px, 4svh, 48px))'));
+    assert.ok(css.includes('height: calc(100vh - clamp(24px, 4vh, 48px))'));
+    assert.doesNotMatch(css, /scroll-snap-type|overflow-y:\s*hidden/);
 });

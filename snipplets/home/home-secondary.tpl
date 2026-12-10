@@ -1,6 +1,6 @@
 {# Three separate full-screen campaigns, not a rotating slideshow. #}
 {% set secondary_count = 0 %}
-<main class="secondary-home" id="secondary-home" aria-label="Destaques Eora" data-secondary-home>
+<section class="secondary-home" id="secondary-home" aria-label="Destaques Eora" data-secondary-home>
     {% for n in 1..3 %}
         {% set prefix = 'home_secondary_' ~ n %}
         {% set desktop = attribute(settings, prefix ~ '_desktop') | first %}
@@ -40,5 +40,5 @@
             {% endfor %}
         </nav>
     {% endif %}
-</main>
+</section>
 <script>{% include 'static/js/home-secondary.js' %}</script>

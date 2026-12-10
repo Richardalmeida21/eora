@@ -6,9 +6,6 @@
     {% if desktop.image or mobile.image %}{% set secondary_home_has_images = true %}{% endif %}
 {% endfor %}
 {% set is_secondary_home = template == 'home' and settings.home_secondary_enabled and secondary_home_has_images %}
-{% if is_secondary_home %}
-    {% include 'snipplets/home/home-secondary.tpl' %}
-{% else %}
 {# Detect presence of features that remove empty placeholders #}
 
 {% set has_main_slider = settings.slider and settings.slider is not empty %}
@@ -39,7 +36,7 @@
 {% set has_franqueados = settings.franqueados_show and settings.franqueados_title and settings.franqueados_title is not empty %}
 {% set has_section_looks =  settings.looks_show  %}
 
-{% set show_help = not (has_main_slider or has_mobile_slider or has_video or has_main_categories or has_banners or has_promotional_banners or has_news_banners or has_image_and_text_module or has_brands or has_informative_banners or has_instafeed or has_testimonials or has_institutional_message or has_welcome_message or has_announcement_message or has_banner_horizontal or has_search_for or has_colecoes_kings or has_banner_links or has_loja_midia or has_franqueados or has_section_looks) and not has_products %}
+{% set show_help = not is_secondary_home and not (has_main_slider or has_mobile_slider or has_video or has_main_categories or has_banners or has_promotional_banners or has_news_banners or has_image_and_text_module or has_brands or has_informative_banners or has_instafeed or has_testimonials or has_institutional_message or has_welcome_message or has_announcement_message or has_banner_horizontal or has_search_for or has_colecoes_kings or has_banner_links or has_loja_midia or has_franqueados or has_section_looks) and not has_products %}
 
 {% set show_component_help = params.preview %}
 
@@ -53,11 +50,12 @@
 
 {% set newArray = [] %}
 <div class="js-home-sections-container">
+	{% if is_secondary_home %}{% include 'snipplets/home/home-secondary.tpl' %}{% endif %}
 	{% for i in 1..25 %}
 		{% set section = 'home_order_position_' ~ i %}
 		{% set section_select = attribute(settings, section) %}
 
-		{% if section_select not in newArray %}
+		{% if section_select not in newArray and (not is_secondary_home or section_select != 'slider') %}
 			{% include 'snipplets/home/home-section-switch.tpl' %}
 			{% set newArray = newArray|merge([section_select]) %}
 		{% endif %}
@@ -68,7 +66,7 @@
 	{% if show_component_help %}
 		<div style="display:none">
 			{% for section_select in ['slider', 'main_categories', 'welcome', 'announcement', 'institutional', 'products', 'new', 'sale', 'informatives', 'categories','main_product', 'video', 'newsletter', 'instafeed', 'promotional', 'news_banners', 'brands' , 'testimonials', 'modules', 'BANNER_HORIZONTAL', 'SEARCH_FOR', 'COLECOES_KINGS', 'BANNER_LINKS', 'LOJA_NA_MIDIA', 'SECAO_FRANQUEADOS', 'LOOKS'] %}
-				{% if section_select not in newArray %}
+				{% if section_select not in newArray and (not is_secondary_home or section_select != 'slider') %}
 					{% include 'snipplets/home/home-section-switch.tpl' %}
 				{% endif %}
 			{% endfor %}
@@ -81,6 +79,3 @@
 {% endif %}
 
 	{# {% include 'snipplets/button-popup.tpl' %} #}
-
-
-{% endif %}

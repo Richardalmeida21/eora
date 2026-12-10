@@ -5,8 +5,9 @@ body.eora-secondary-home { padding-top: 0 !important; }
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  /* Leave a small preview of the next banner (or the following store section). */
+  height: calc(100vh - clamp(24px, 4vh, 48px));
+  height: calc(100svh - clamp(24px, 4svh, 48px));
   min-height: 0;
   overflow: hidden;
   color: #fff;

@@ -388,7 +388,7 @@ Home secundária
 		icon = home
 		advanced = false
 	description
-		description = Home temporária com 3 banners de tela inteira em sequência, menu sobre as imagens, navegação vertical e animação suave ao descer, como na referência TIG. Textos e botões seguem o estilo atual da Eora. Ao desativar, a home anterior volta com todos os cadastros preservados. Salve/publice as alterações do tema para aplicar.
+		description = Substitui somente o carrossel principal por 3 banners verticais; todas as outras seções continuam após o terceiro banner. Uma pequena faixa do próximo banner fica visível para indicar a rolagem, menu sobre as imagens, navegação vertical e animação suave ao descer, como na referência TIG. Textos e botões seguem o estilo atual da Eora. Ao desativar, a home anterior volta com todos os cadastros preservados. Salve/publice as alterações do tema para aplicar.
 	checkbox
 		name = home_secondary_enabled
 		description = Ativar Home secundária
@@ -397,7 +397,7 @@ Home secundária
 	description
 		description = Desktop: recomendado 3840 × 2160 px (16:9), mínimo 1920 × 1080 px. Celular: recomendado 1600 × 2844 px (9:16), mínimo 1080 × 1920 px. Use JPG de alta qualidade ou WebP e exporte a partir do original; ampliar uma foto pequena não recupera nitidez. A imagem original é utilizada sem redução pelo tema.
 	description
-		description = Os banners preenchem toda a largura e a altura da tela, sem deformar ou deixar faixas. Telas com proporções diferentes recortam as bordas; mantenha o assunto principal na região central e deixe o topo livre para o menu. Use os campos de texto e botão em vez de gravá-los na foto. A foto de celular é opcional, mas recomendada para evitar cortes excessivos.
+		description = Os banners preenchem toda a largura e quase toda a altura da tela, deixando de 24 a 48 px do próximo conteúdo visível, sem deformar a foto. Telas com proporções diferentes recortam as bordas; mantenha o assunto principal na região central e deixe o topo livre para o menu. Use os campos de texto e botão em vez de gravá-los na foto. A foto de celular é opcional, mas recomendada para evitar cortes excessivos.
 	collapse
 		title = Banner 1
 	gallery

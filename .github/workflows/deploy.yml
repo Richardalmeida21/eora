@@ -69,7 +69,7 @@ jobs:
           const crypto = require('node:crypto');
           const {Writable} = require('node:stream');
           // Explicit recovery set. Never upload merchant data or replay a full theme sync.
-          const files = ['static/css/home-secondary.css', 'static/js/home-secondary.js', 'snipplets/home/home-secondary.tpl', 'config/settings.txt', 'layouts/layout.tpl'];
+          const files = ['static/css/home-secondary.css', 'static/js/home-secondary.js', 'snipplets/home/home-secondary.tpl', 'config/settings.txt', 'templates/home.tpl', 'snipplets/templates/home.tpl', 'layouts/layout.tpl'];
           const hash = data => crypto.createHash('sha256').update(data).digest('hex');
           async function digest(client, name) {
               const chunks = []; let bytes = 0;
