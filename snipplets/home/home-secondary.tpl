@@ -7,15 +7,15 @@
         {% set mobile = attribute(settings, prefix ~ '_mobile') | first %}
         {% if desktop.image or mobile.image %}
             {% set secondary_count = secondary_count + 1 %}
-            {% set title = attribute(settings, prefix ~ '_title') %}
+            {% set title = attribute(settings, prefix ~ '_title') | default(settings.slider_overlay_show ? settings.slider_overlay_text : '') %}
             {% set eyebrow = attribute(settings, prefix ~ '_eyebrow') %}
-            {% set button = attribute(settings, prefix ~ '_button') | default('Descubra mais') %}
-            {% set link = attribute(settings, prefix ~ '_link') | trim %}
+            {% set button = attribute(settings, prefix ~ '_button') | default(settings.slider_overlay_show ? settings.slider_overlay_button : '') | default('Descubra mais') %}
+            {% set link = attribute(settings, prefix ~ '_link') | default(settings.slider_overlay_show ? settings.slider_overlay_link : '') | trim %}
             {% set alt = attribute(settings, prefix ~ '_alt') | default(title) | default('Destaque Eora ' ~ n) %}
             {% set position = attribute(settings, prefix ~ '_position') | default('center') %}
             {% set contrast = attribute(settings, prefix ~ '_contrast') == 'dark' ? 'dark' : 'light' %}
             {% set image = desktop.image | default(mobile.image) %}
-            <section id="secondary-banner-{{ n }}" class="secondary-home__banner secondary-home__banner--{{ contrast }} secondary-home__banner--{% if position in ['left', 'right'] %}{{ position }}{% else %}center{% endif %}" aria-label="{{ title | default(alt) | escape }}" data-secondary-banner data-secondary-contrast="{{ contrast }}">
+            <section id="secondary-banner-{{ n }}" class="secondary-home__banner{% if secondary_count == 1 %} is-in-view{% endif %} secondary-home__banner--{{ contrast }} secondary-home__banner--{% if position in ['left', 'right'] %}{{ position }}{% else %}center{% endif %}" aria-label="{{ title | default(alt) | escape }}" data-secondary-banner data-secondary-contrast="{{ contrast }}">
                 <picture class="secondary-home__picture">
                     {% if mobile.image %}<source media="(max-width: 767px)" srcset="{{ mobile.image | static_url }}">{% endif %}
                     <img class="secondary-home__image" src="{{ image | static_url }}" alt="{{ alt | escape }}" width="3840" height="2160" {% if secondary_count == 1 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">

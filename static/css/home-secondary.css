@@ -7,7 +7,7 @@ body.eora-secondary-home { padding-top: 0 !important; }
   width: 100%;
   height: 100vh;
   height: 100svh;
-  min-height: 480px;
+  min-height: 0;
   overflow: hidden;
   color: #fff;
   background: #a5a19e;
@@ -21,49 +21,97 @@ body.eora-secondary-home { padding-top: 0 !important; }
 .secondary-home__link { z-index: 1; }
 .secondary-home__content {
   position: absolute;
-  z-index: 2;
-  inset: 0;
+  bottom: 100px;
+  right: 280px;
+  left: auto !important;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 150px 64px 80px;
-  text-align: center;
+  gap: 10px;
   pointer-events: none;
+}
+.secondary-home__content--linked { pointer-events: auto; }
+.secondary-home__button-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
   color: inherit;
 }
-.secondary-home__eyebrow { margin: 0; font-size: clamp(18px, 2.2vw, 32px); line-height: 1.3; font-weight: 400; }
 .secondary-home__title {
-  max-width: 1050px;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
   margin: 0;
-  color: inherit;
-  font-family: inherit;
-  font-size: clamp(48px, 7vw, 110px);
-  line-height: 1.08;
-  font-weight: 400;
-  letter-spacing: .01em;
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: -1px -1px 1px rgba(0,0,0,.12), 1px -1px 1px rgba(0,0,0,.12), -1px 1px 1px rgba(0,0,0,.12), 1px 1px 1px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.1);
+  background: none;
+  padding: 0;
+  width: auto;
+}
+.secondary-home__eyebrow {
+  font-size: clamp(1.4rem, 3vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0;
+  text-shadow: 0 1px 8px rgba(0,0,0,.35);
+  line-height: 1.15;
 }
 .secondary-home__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: 18px;
-  padding: 12px 26px;
-  border: 1px solid currentColor;
-  color: inherit;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-  text-transform: uppercase;
-  text-decoration: none;
-  pointer-events: auto;
-  transition: background .2s;
+  display: inline-block !important;
+  padding: 12px 36px !important;
+  border: 1.5px solid rgba(255,255,255,.8) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.08);
+  text-shadow: -1px -1px 1px rgba(0,0,0,.12), 1px -1px 1px rgba(0,0,0,.12), -1px 1px 1px rgba(0,0,0,.12), 1px 1px 1px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.1);
+  color: #fff !important;
+  font-size: .82rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  background: rgba(255,255,255,.15) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  line-height: normal !important;
 }
-.secondary-home__button:hover { color: inherit; background: rgb(128 128 128 / 20%); }
+.secondary-home__button:hover {
+  background: rgba(255,255,255,.28) !important;
+  border-color: rgba(255,255,255,1) !important;
+}
+@media (max-width: 991px) {
+  .secondary-home__content { bottom: 90px; right: 180px; left: auto !important; }
+  .secondary-home__title { font-size: 1.3rem; }
+  .secondary-home__button { padding: 10px 28px !important; font-size: .78rem !important; }
+}
+@media (max-width: 767px) {
+  .secondary-home__content { bottom: 56px; right: auto; left: 50% !important; transform: translateX(-50%); align-items: center; gap: 8px; width: max-content; max-width: 88vw; }
+  .secondary-home__button-link { align-items: center; }
+  .secondary-home__title { font-size: 1.2rem; letter-spacing: 1.5px; text-align: center; }
+  .secondary-home__button { padding: 10px 28px !important; font-size: .76rem !important; }
+}
+
+
+.secondary-home__content { color: inherit; max-width: calc(100% - 64px); }
+.secondary-home__title, .secondary-home__eyebrow { color: inherit; overflow-wrap: anywhere; }
+.secondary-home__button { color: inherit !important; pointer-events: auto; text-decoration: none; }
+.secondary-home__banner--dark .secondary-home__button { border-color: currentColor !important; }
+/* Progressive enhancement: ordinary scrolling and readable banners without JS. */
+.secondary-home--animated .secondary-home__image { transform: scale(1.025); transition: transform 850ms cubic-bezier(.2,.65,.3,1); }
+.secondary-home--animated .secondary-home__content { opacity: 0; translate: 0 12px; transition: opacity 650ms ease, translate 650ms cubic-bezier(.2,.65,.3,1); }
+.secondary-home--animated .is-in-view .secondary-home__image { transform: scale(1); }
+.secondary-home--animated .is-in-view .secondary-home__content { opacity: 1; translate: 0 0; }
 .secondary-home__nav { position: fixed; z-index: 100; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; }
 .secondary-home__dot { display: grid; place-items: center; width: 28px; height: 32px; color: #fff; }
 .secondary-home__dot span { display: block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .45; box-shadow: 0 0 2px #555; }
@@ -102,14 +150,12 @@ body.eora-secondary-home { padding-top: 0 !important; }
   .eora-secondary-home .head-main:hover .logo-img { filter: brightness(0); }
 }
 @media (max-width: 767px) {
-  .secondary-home__banner { min-height: 420px; }
-  .secondary-home__content { gap: 16px; padding: 120px 40px 64px; }
-  .secondary-home__title { font-size: clamp(40px, 11vw, 72px); }
-  .secondary-home__button { margin-top: 12px; padding: 12px 20px; }
   .secondary-home__nav { right: max(4px, env(safe-area-inset-right)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .secondary-home__button { transition: none; }
+  .secondary-home__button, .secondary-home__image, .secondary-home__content { transition: none !important; }
+  .secondary-home--animated .secondary-home__content { opacity: 1; translate: none; }
+  .secondary-home--animated .secondary-home__image { transform: none; }
 }
 
 .eora-secondary-home .head-main::before { display: none; }

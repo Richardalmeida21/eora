@@ -50,5 +50,16 @@
     window.addEventListener('scroll', schedule, {passive: true});
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
+    // Keep the original page readable when observers or animations are unavailable.
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !reducedMotion) {
+        var revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                entry.target.classList.toggle('is-in-view', entry.isIntersecting && entry.intersectionRatio >= .18);
+            });
+        }, {threshold: [0, .18], rootMargin: '0px'});
+        banners.forEach(function (banner) { revealObserver.observe(banner); });
+        root.classList.add('secondary-home--animated');
+    }
     update();
 })();

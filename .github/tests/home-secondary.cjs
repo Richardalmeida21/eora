@@ -116,3 +116,41 @@ test('editor provides the activation switch, six upload fields and accurate dime
     assert.ok(layout.includes("template == 'home' and not is_secondary_home"), 'Do not preload old home imagery while alternate home is active');
     assert.ok(read('static/css/home-secondary.css').includes('object-fit: cover'));
 });
+
+test('empty secondary copy reuses the existing home overlay while configured copy takes priority', () => {
+    const data = settings();
+    Object.assign(data, {slider_overlay_show: true, slider_overlay_text: 'COLEÇÃO VERÃO 27', slider_overlay_button: 'SHOP NOW', slider_overlay_link: '/verao/'});
+    delete data.home_secondary_1_title;
+    delete data.home_secondary_1_link;
+    const d = parse(render(data));
+    assert.equal(d.querySelector('#secondary-banner-1 h1').textContent, 'COLEÇÃO VERÃO 27');
+    assert.equal(d.querySelector('#secondary-banner-1 .secondary-home__button').textContent, 'SHOP NOW');
+    assert.equal(d.querySelector('#secondary-banner-1 .secondary-home__button').getAttribute('href'), '/verao/');
+    assert.equal(d.querySelector('#secondary-banner-2 h2').textContent, 'Coleção 2');
+    assert.equal(d.querySelector('#secondary-banner-2 .secondary-home__button').getAttribute('href'), '/colecao-2/');
+});
+
+test('scroll reveals each banner progressively and respects reduced motion', () => {
+    for (const reduced of [false, true]) {
+        const dom = new JSDOM(render(settings()), {runScripts: 'outside-only', pretendToBeVisual: true});
+        const w = dom.window, d = w.document, observed = [];
+        let reveal;
+        w.matchMedia = () => ({matches: reduced});
+        w.IntersectionObserver = class {
+            constructor(callback) {reveal = callback;}
+            observe(banner) {observed.push(banner);}
+        };
+        try {
+            w.eval(read('static/js/home-secondary.js'));
+            const root = d.querySelector('[data-secondary-home]');
+            assert.equal(root.classList.contains('secondary-home--animated'), !reduced);
+            if (!reduced) {
+                assert.equal(observed.length, 3);
+                reveal([{target: observed[1], isIntersecting: true, intersectionRatio: .5}]);
+                assert.ok(observed[1].classList.contains('is-in-view'));
+                reveal([{target: observed[1], isIntersecting: false, intersectionRatio: 0}]);
+                assert.equal(observed[1].classList.contains('is-in-view'), false);
+            } else assert.equal(observed.length, 0);
+        } finally {w.close();}
+    }
+});

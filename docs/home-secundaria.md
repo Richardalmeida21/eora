@@ -2,7 +2,11 @@
 
 No personalizador do tema, abra **Home secundária**. Cadastre os banners 1, 2 e 3 e salve/publice as alterações. Marque **Ativar Home secundária** para substituir a home atual. Desmarque para restaurar a home anterior, com a ordem das seções e todos os seus cadastros preservados.
 
-Os banners são três seções verticais de tela inteira, com fotos de ponta a ponta, título central, botão e indicadores na lateral. A navegação funcional da Eora e o rodapé são mantidos. Cada banner possui foto desktop, foto celular, texto pequeno, título, botão, destino, descrição acessível, posição do enquadramento e cor do texto.
+Os banners são três seções verticais de tela inteira, com fotos de ponta a ponta, texto e botão no estilo atual da Eora e indicadores na lateral. No computador, o texto fica no canto inferior direito; no celular, centralizado junto à base. Os banners ficam um embaixo do outro, sem carrossel horizontal. A navegação funcional da Eora e o rodapé são mantidos. Ao rolar até outro banner, a imagem recebe um zoom discreto de acomodação e o texto entra com um leve deslocamento e fade. A rolagem permanece nativa; a preferência de movimento reduzido é respeitada. Sem JavaScript, os banners continuam legíveis.
+
+Se título, texto do botão ou link secundários estiverem vazios, são reaproveitados os campos do overlay do banner da home atual, quando habilitado. Campos próprios preenchidos continuam tendo prioridade.
+
+Cada banner possui foto desktop, foto celular, texto pequeno, título, botão, destino, descrição acessível, posição do enquadramento e cor do texto.
 
 | Imagem por banner | Recomendado | Mínimo | Proporção |
 | --- | --- | --- | --- |
