@@ -92,13 +92,15 @@ body.eora-secondary-home { padding-top: 0 !important; }
   border-color: rgba(255,255,255,1) !important;
 }
 @media (max-width: 991px) {
-  .secondary-home__content { bottom: 90px; right: 180px; left: auto !important; }
+  .secondary-home__content { bottom: calc(90px + env(safe-area-inset-bottom, 0px) + var(--secondary-browser-overlap, 0px)); right: 180px; left: auto !important; }
   .secondary-home__title { font-size: 1.3rem; }
   .secondary-home__button { padding: 10px 28px !important; font-size: .78rem !important; }
 }
 @media (max-width: 767px) {
-  .secondary-home__content { bottom: 56px; right: auto; left: 50% !important; transform: translateX(-50%); align-items: center; gap: 8px; width: max-content; max-width: 88vw; }
+  .secondary-home__content { bottom: calc(100px + env(safe-area-inset-bottom, 0px) + var(--secondary-browser-overlap, 0px)); right: auto; left: 50% !important; transform: translateX(-50%); align-items: center; gap: 8px; width: max-content; max-width: 88vw; }
   .secondary-home__button-link { align-items: center; }
+  /* Keep the CTA above Safari controls, with a full finger-sized tap target. */
+  .secondary-home__button { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; max-width: 100%; }
   .secondary-home__title { font-size: 1.2rem; letter-spacing: 1.5px; text-align: center; }
   .secondary-home__button { padding: 10px 28px !important; font-size: .76rem !important; }
 }

@@ -431,7 +431,7 @@
                 max-width: 100% !important;
             }
         </style>
-        {# Secondary home: Banner-only replacement and next-section preview and TIG-style 600ms banner passage revision 20261210-5. #}
+        {# Secondary home: Banner-only replacement and next-section preview and TIG passage and Safari-safe banner buttons revision 20261211-1. #}
         {% if is_secondary_home %}<style>{% include 'static/css/home-secondary.css' %}</style>{% endif %}
     </head>
     <body class="{% if is_secondary_home %}eora-secondary-home {% endif %}js-head-offset {% if not is_home_page %}head-offset-active{% else %}head-offset-transparent{% endif %} {% if settings.ad_bar %}has-ad-bar{% endif %} {% if is_on_campaign_page %}template-campaign-page{% endif %} template-{{ template }}">

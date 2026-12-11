@@ -290,3 +290,30 @@ test('vertical touch swipes move within the hero and release below the last bann
         assert.equal(queue.length, 0);
     } finally {w.close();}
 });
+
+test('Safari toolbar changes lift banner CTAs without resizing panels or reacting to pinch zoom', () => {
+    const dom = new JSDOM(render(settings()), {runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window, root = w.document.querySelector('[data-secondary-home]');
+    const viewport = new w.EventTarget();
+    Object.assign(viewport, {height: 660, offsetTop: 0, scale: 1});
+    Object.defineProperty(w, 'visualViewport', {value: viewport});
+    Object.defineProperty(w, 'innerWidth', {value: 390, configurable: true});
+    Object.defineProperty(w, 'innerHeight', {value: 800});
+    w.matchMedia = () => ({matches: true});
+    try {
+        w.eval(read('static/js/home-secondary.js'));
+        assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '140px');
+        viewport.height = 760; viewport.dispatchEvent(new w.Event('resize'));
+        assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '40px');
+        viewport.height = 700; viewport.offsetTop = 20; viewport.dispatchEvent(new w.Event('scroll'));
+        assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '80px');
+        viewport.scale = 2; viewport.height = 350; viewport.dispatchEvent(new w.Event('resize'));
+        assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '80px', 'Pinch zoom must not move the content');
+        viewport.scale = 1; Object.defineProperty(w, 'innerWidth', {value: 1440}); w.dispatchEvent(new w.Event('resize'));
+        assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '0px', 'Desktop keeps its original placement');
+        assert.equal(root.style.height, '', 'Scroll panel dimensions stay stable');
+        const css = read('static/css/home-secondary.css');
+        assert.ok(css.includes('bottom: calc(100px + env(safe-area-inset-bottom, 0px) + var(--secondary-browser-overlap, 0px))'));
+        assert.ok(css.includes('min-height: 44px'));
+    } finally {w.close();}
+});

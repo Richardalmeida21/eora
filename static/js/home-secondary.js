@@ -8,6 +8,24 @@
     var dots = root.querySelectorAll('[data-secondary-dot]');
     var header = document.querySelector('.js-head-main');
     var pending = false;
+    // Safari's visual viewport can be shorter than the layout viewport when its
+    // toolbars are visible. Lift only the copy; never resize the scroll panels.
+    function syncCtaViewport() {
+        var viewport = window.visualViewport;
+        if (viewport && viewport.scale && Math.abs(viewport.scale - 1) > .01) return;
+        var overlap = 0;
+        if (window.innerWidth <= 991 && viewport && viewport.height > 0) {
+            overlap = Math.max(0, window.innerHeight - viewport.height - (viewport.offsetTop || 0));
+        }
+        root.style.setProperty('--secondary-browser-overlap', Math.ceil(overlap) + 'px');
+    }
+    syncCtaViewport();
+    window.addEventListener('resize', syncCtaViewport, {passive: true});
+    window.addEventListener('pageshow', syncCtaViewport, {passive: true});
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncCtaViewport, {passive: true});
+        window.visualViewport.addEventListener('scroll', syncCtaViewport, {passive: true});
+    }
     function update() {
         pending = false;
         var middle = window.innerHeight / 2;
