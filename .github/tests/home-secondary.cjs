@@ -313,7 +313,7 @@ test('Safari toolbar changes lift banner CTAs without resizing panels or reactin
         assert.equal(root.style.getPropertyValue('--secondary-browser-overlap'), '0px', 'Desktop keeps its original placement');
         assert.equal(root.style.height, '', 'Scroll panel dimensions stay stable');
         const css = read('static/css/home-secondary.css');
-        assert.ok(css.includes('bottom: calc(100px + env(safe-area-inset-bottom, 0px) + var(--secondary-browser-overlap, 0px))'));
+        assert.ok(css.includes('bottom: calc(132px + env(safe-area-inset-bottom, 0px) + var(--secondary-browser-overlap, 0px))'));
         assert.ok(css.includes('min-height: 44px'));
     } finally {w.close();}
 });

@@ -37,4 +37,4 @@ O link do painel inclui a saída nativa de rascunhos (`exit_preview_theme_instal
 
 ## Botões em celulares
 
-O bloco de título e botão usa 100 px de respiro inferior no celular, mais a área segura do aparelho. Quando o Safari expõe barras sobre a área do layout, o tema mede a diferença com a área visual e levanta o bloco automaticamente, sem alterar a altura dos banners nem a passagem entre eles. A medida acompanha resize/scroll do VisualViewport, ignora zoom por pinça e tem fallback sem essa API. O botão tem alvo de toque mínimo de 44 px.
+O bloco de título e botão usa 132 px de respiro inferior no celular, mais a área segura do aparelho. Quando o Safari expõe barras sobre a área do layout, o tema mede a diferença com a área visual e levanta o bloco automaticamente, sem alterar a altura dos banners nem a passagem entre eles. A medida acompanha resize/scroll do VisualViewport, ignora zoom por pinça e tem fallback sem essa API. O botão tem alvo de toque mínimo de 44 px.
