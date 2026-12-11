@@ -9,11 +9,11 @@
 
     function update() {
         // Custom descriptions replace the native information column after page load.
-        var custom = document.querySelector('.eora-product-info .product-infos');
+        var custom = document.querySelector('.eora-product-info');
         var info = custom || document.querySelector('#single-product .product-infos');
         if (!info) return;
-        var price = info.querySelector('.price-container');
-        if (!price) return;
+        var form = info.querySelector('.eora-cloned-product-form, form.js-product-form, form#product_form');
+        if (!form) return;
         var notices = Array.from(document.querySelectorAll('.' + noticeClass));
         var notice = notices.find(function (node) { return info.contains(node); });
         notices.forEach(function (node) { if (node !== notice) node.remove(); });
@@ -27,7 +27,8 @@
                 notice.appendChild(paragraph);
             });
         }
-        if (price.nextElementSibling !== notice) price.insertAdjacentElement('afterend', notice);
+        // Keep the full message below the purchase/contact and shipping controls.
+        if (form.nextElementSibling !== notice) form.insertAdjacentElement('afterend', notice);
     }
 
     function start() {
