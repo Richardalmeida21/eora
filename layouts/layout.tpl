@@ -152,7 +152,8 @@
         <link rel="stylesheet" href="{{ 'css/eora-menu.css' | static_url }}?v=20261113-1">
         <link rel="stylesheet" href="{{ 'css/product-commerce.css' | static_url }}?v=20261105-3">
         <style>.eora-retired-campaign-notice { display: none !important; }</style>
-        {% if template == 'product' %}<link rel="stylesheet" href="{{ 'css/product-whatsapp.css' | static_url }}?v=20261105-1">{% endif %}
+        {% if template == 'product' %}<link rel="stylesheet" href="{{ 'css/product-delivery-notice.css' | static_url }}?v=20261211-1">
+        <link rel="stylesheet" href="{{ 'css/product-whatsapp.css' | static_url }}?v=20261105-1">{% endif %}
 
         {% set behind_lens_page = settings.behind_lens_page_url %}
         {% set is_behind_lens_page = page.handle == behind_lens_page %}
@@ -472,6 +473,7 @@
             <script>{% include 'static/js/product-whatsapp.js.tpl' %}</script>
             <script>{% include 'static/js/product-description-image-links.js.tpl' %}</script>
             <script>{% include 'static/js/product-image-quality.js.tpl' %}</script>
+            <script>{% include 'static/js/product-delivery-notice.js.tpl' %}</script>
         {% endif %}
 
         <script>{% include 'static/js/product-payment-summary.js.tpl' %}</script>

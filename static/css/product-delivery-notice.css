@@ -1,0 +1,22 @@
+/* Same red, bold treatment as the former campaign announcement. */
+.eora-holiday-delivery-notice {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 20px 0 24px;
+    color: #c0392b !important;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700 !important;
+    line-height: 1.6;
+    text-align: left;
+    letter-spacing: normal;
+    text-transform: none;
+    order: 0;
+}
+.eora-holiday-delivery-notice p {
+    margin: 0 0 12px !important;
+    color: inherit !important;
+    font: inherit !important;
+}
+.eora-holiday-delivery-notice p:last-child { margin-bottom: 0 !important; }
