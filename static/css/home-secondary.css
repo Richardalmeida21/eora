@@ -136,6 +136,24 @@ body.eora-secondary-home { padding-top: 0 !important; }
   mix-blend-mode: normal !important;
 }
 .eora-secondary-home .head-main .head-logo-row { background: transparent !important; }
+/* Override the legacy .head-transparent-only * rule on every nested icon/link,
+   so hover, keyboard focus, the solid state and open menus share one contrast. */
+.eora-secondary-home .head-main .head-logo-row * {
+  color: var(--secondary-header-ink) !important;
+  fill: var(--secondary-header-ink) !important;
+}
+.eora-secondary-home .head-main .head-logo-row .js-cart-widget-amount,
+.eora-secondary-home .head-main .head-logo-row .badge {
+  color: #fff !important;
+  background: #111 !important;
+}
+.eora-secondary-home .head-main #selly-wishlist-widget.wishlist-header-icon svg,
+.eora-secondary-home .head-main #selly-wishlist-widget.wishlist-header-icon svg *,
+.eora-secondary-home .head-main #selly-wishlist-widget #heart-count-selly {
+  color: var(--secondary-header-ink) !important;
+  fill: var(--secondary-header-ink) !important;
+}
+
 .eora-secondary-home .head-main .head-logo-row .svg-icon-text,
 .eora-secondary-home .head-main .head-logo-row .btn-utility,
 .eora-secondary-home .head-main .head-logo-row .nav-list > .nav-item > .nav-list-link { color: var(--secondary-header-ink) !important; fill: currentColor !important; }
