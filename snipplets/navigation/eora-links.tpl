@@ -15,6 +15,7 @@
     <a href="{{ links.url('best', '/best-sellers1/', settings) | trim }}">{{ settings.eora_menu_best_label | default('Best Sellers') }}</a>
     <a href="{{ links.url('about', '/sobre1/', settings) | trim }}">{{ settings.eora_menu_about_label | default('Sobre') }}</a>
     <a href="{{ links.url('shopper', '/personal-shopper/', settings) | trim }}">{{ settings.eora_menu_shopper_label | default('Personal Shopper') }}</a>
+    <a href="{{ links.url('gifts', '/presenteaveis-eora/', settings) | trim }}">{{ settings.eora_menu_gifts_label | default('Gifts') }}</a>
 {% endmacro %}
 
 {% macro mobile(settings, groups, shortcuts) %}

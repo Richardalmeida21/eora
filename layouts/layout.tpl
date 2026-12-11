@@ -459,7 +459,7 @@
 
         {{back_to_admin}}
 
-        {# Header = Advertising + Nav + Logo + Search + Ajax Cart #}
+        {# Header = Advertising + Nav + Logo + Search + Ajax Cart; Gifts shortcut revision 20261211-1. #}
 
         {% snipplet "header/header.tpl" %}
 
