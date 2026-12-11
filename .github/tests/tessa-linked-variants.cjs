@@ -184,3 +184,33 @@ test('experience photos join with no gap and only the adjacent video-to-photos s
         assert.ok(styles.includes('.eora-tessa-product .eora-tessa-video-block>.eora-banner-produto{margin-bottom:0!important}'));
     } finally {b.dom.window.close();}
 });
+
+test('Tessa video links keep their IDs and allow manual playback when autoplay is blocked', async () => {
+    const b = fixture(1);
+    try {
+        const holder = b.d.createElement('div');
+        holder.innerHTML = '<div class="eora-banner-prod-video"><iframe src="https://player.vimeo.com/video/1254028608?autoplay=1&muted=1&background=1&controls=0&loop=1" style="pointer-events:none!important"></iframe></div><div class="eora-b3v-frame"><iframe src="https://player.vimeo.com/video/1254316166?h=secret123&autoplay=1&background=1"></iframe></div><iframe id="unrelated" src="https://player.vimeo.com/video/999?background=1"></iframe>';
+        b.d.querySelector('main').appendChild(holder); await flush(b);
+        const frames = holder.querySelectorAll('.eora-banner-prod-video iframe,.eora-b3v-frame iframe');
+        for (const [index, frame] of [...frames].entries()) {
+            const url = new URL(frame.src);
+            assert.equal(url.pathname, '/video/' + ['1254028608', '1254316166'][index]);
+            assert.equal(url.searchParams.get('background'), '0');
+            assert.equal(url.searchParams.get('controls'), '1');
+            assert.equal(url.searchParams.get('muted'), '1');
+            assert.equal(url.searchParams.get('playsinline'), '1');
+            assert.equal(url.searchParams.get('autopause'), '0');
+            assert.equal(url.searchParams.get('autoplay'), '1');
+            assert.equal(frame.style.getPropertyValue('pointer-events'), 'auto');
+            assert.ok(frame.hasAttribute('data-eora-tessa-interactive-video'));
+        }
+        assert.equal(new URL(frames[1].src).searchParams.get('h'), 'secret123');
+        assert.equal(b.d.getElementById('unrelated').getAttribute('src'), 'https://player.vimeo.com/video/999?background=1');
+        const first = frames[0];
+        first.src = 'https://player.vimeo.com/video/1254316166?background=1&controls=0&autoplay=1';
+        await flush(b);
+        assert.equal(new URL(first.src).pathname, '/video/1254316166');
+        assert.equal(new URL(first.src).searchParams.get('controls'), '1', 'Legacy mobile-switch updates stay playable');
+        const settled = first.src; await flush(b); assert.equal(first.src, settled);
+    } finally {b.dom.window.close();}
+});

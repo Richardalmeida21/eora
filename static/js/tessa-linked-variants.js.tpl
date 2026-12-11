@@ -48,6 +48,22 @@
 
     document.documentElement.classList.add('eora-tessa-product');
     function enhancePresentation() {
+        // Keep a manual way to play when iOS blocks muted autoplay (e.g. Low Power Mode).
+        document.querySelectorAll('.eora-banner-prod-video iframe,.eora-b3v-frame iframe').forEach(function (iframe) {
+            var url;
+            try { url = new URL(iframe.getAttribute('src') || '', window.location.href); } catch (error) { return; }
+            if (url.protocol !== 'https:' || url.hostname !== 'player.vimeo.com' || !/^\/video\/\d+\/?$/.test(url.pathname)) return;
+            url.searchParams.set('background', '0');
+            url.searchParams.set('controls', '1');
+            url.searchParams.set('muted', '1');
+            url.searchParams.set('playsinline', '1');
+            url.searchParams.set('autopause', '0');
+            // Preserve the video ID and any unlisted-video privacy hash.
+            if (url.href !== iframe.src) iframe.src = url.href;
+            iframe.style.setProperty('pointer-events', 'auto', 'important');
+            if (!iframe.title) iframe.title = 'Vídeo da Tessa Bag';
+            iframe.setAttribute('data-eora-tessa-interactive-video', '');
+        });
         document.querySelectorAll('.eora-product-wrap .eora-product-gallery').forEach(function (gallery) {
             var original = gallery.querySelector('.eora-blg-wrap');
             var photos = original && original.querySelectorAll('.eora-blg-track .eora-blg-slide img');
@@ -212,13 +228,13 @@
     var root = product && product.parentNode || document.body;
     new MutationObserver(function (records) {
         var relevant = records.some(function (record) {
-            if (record.target.closest && record.target.closest('.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery')) return true;
+            if (record.target.closest && record.target.closest('.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery,.eora-banner-prod-video,.eora-b3v-frame')) return true;
             return Array.prototype.some.call(record.addedNodes, function (node) {
-                return node.nodeType === 1 && (node.matches('.eora-product-wrap,.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery,.eora-blg-wrap,.eora-section-bloco,.eora-banner-produto,.eora-banners-3-videos') || node.querySelector('.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery,.eora-banner-produto,.eora-banners-3-videos'));
+                return node.nodeType === 1 && (node.matches('.eora-product-wrap,.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery,.eora-blg-wrap,.eora-section-bloco,.eora-banner-produto,.eora-banners-3-videos,.eora-banner-prod-video,.eora-b3v-frame,iframe') || node.querySelector('.eora-product-info,.eora-bolsa-vars,.js-color-variants-container,.eora-product-gallery,.eora-banner-produto,.eora-banners-3-videos,.eora-banner-prod-video,.eora-b3v-frame,iframe'));
             });
         });
         if (relevant) schedule();
-    }).observe(root, {childList: true, subtree: true});
+    }).observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['src']});
     window.addEventListener('pageshow', schedule);
     window.addEventListener('popstate', schedule);
     render();

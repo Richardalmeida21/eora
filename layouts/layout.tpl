@@ -742,7 +742,7 @@
                 } catch(err) {}
             }, true);
 
-            {# Tessa family: mobile swipe gallery and joined model photos, revision 20261210-6. #}
+            {# Tessa family: playable video controls and mobile gallery, revision 20261211-3. #}
             {% if template == 'product' and product.id in [382916813, 386752981, 386752720, 386368229, 386367728, 386367084, 386366087, 386365036] %}
                 {% include "static/js/tessa-linked-variants.js.tpl" %}
             {% endif %}

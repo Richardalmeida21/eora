@@ -32,3 +32,7 @@ O script da descrição atribui a altura da faixa a `tvp.style.flexBasis`. Com `
 No celular (até 768 px), a galeria mostra uma foto grande por vez em uma faixa com rolagem horizontal e encaixe nativo. As miniaturas abaixo ficam ocultas; indicadores discretos permitem escolher as fotos. As mesmas imagens cadastradas continuam disponíveis, com as galerias e controles do desktop preservados.
 
 As três fotos da experiência ficam sem gap nem padding entre si. Quando vêm imediatamente após o bloco do vídeo, o intervalo passa a 16 px no celular e 24 px no desktop, removendo a margem inferior extra do vídeo. Os ajustes ficam restritos aos oito produtos Tessa registrados.
+
+## Reprodução dos vídeos
+
+Os players Vimeo do banner e dos três cards da Tessa mantêm o link/ID cadastrado e a escolha de desktop/celular feita pelo código da descrição. O tema habilita controles e interação manual, além de manter muted/playsinline e desligar autopause entre players. Assim, o vídeo pode ser iniciado pelo visitante quando o aparelho não permite autoplay. A atualização também acompanha iframes criados com atraso e mudanças do src ao alternar a largura da tela, preservando o hash de vídeos não listados.
