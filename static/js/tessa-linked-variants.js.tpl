@@ -48,21 +48,26 @@
 
     document.documentElement.classList.add('eora-tessa-product');
     function enhancePresentation() {
-        // Keep a manual way to play when iOS blocks muted autoplay (e.g. Low Power Mode).
+        // Silent looping background videos, with no player UI or click interaction.
         document.querySelectorAll('.eora-banner-prod-video iframe,.eora-b3v-frame iframe').forEach(function (iframe) {
             var url;
             try { url = new URL(iframe.getAttribute('src') || '', window.location.href); } catch (error) { return; }
             if (url.protocol !== 'https:' || url.hostname !== 'player.vimeo.com' || !/^\/video\/\d+\/?$/.test(url.pathname)) return;
-            url.searchParams.set('background', '0');
-            url.searchParams.set('controls', '1');
+            url.searchParams.set('background', '1');
+            url.searchParams.set('controls', '0');
+            url.searchParams.set('autoplay', '1');
+            url.searchParams.set('loop', '1');
+            url.searchParams.set('title', '0');
+            url.searchParams.set('byline', '0');
+            url.searchParams.set('portrait', '0');
             url.searchParams.set('muted', '1');
             url.searchParams.set('playsinline', '1');
             url.searchParams.set('autopause', '0');
             // Preserve the video ID and any unlisted-video privacy hash.
             if (url.href !== iframe.src) iframe.src = url.href;
-            iframe.style.setProperty('pointer-events', 'auto', 'important');
+            iframe.style.setProperty('pointer-events', 'none', 'important');
             if (!iframe.title) iframe.title = 'Vídeo da Tessa Bag';
-            iframe.setAttribute('data-eora-tessa-interactive-video', '');
+            iframe.setAttribute('data-eora-tessa-background-video', '');
         });
         document.querySelectorAll('.eora-product-wrap .eora-product-gallery').forEach(function (gallery) {
             var original = gallery.querySelector('.eora-blg-wrap');
