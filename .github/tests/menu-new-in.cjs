@@ -6,6 +6,10 @@ const {chromium} = require('playwright');
 const fixture = require('./best-sellers-harness.cjs');
 const root = path.resolve(__dirname, '../..');
 const data = fixture.context({amount: 6, noCommunity: true});
+// Reproduce the visual NEW IN macro with a tag different from NOVO.
+data.settings.best_sellers_eora_macro_3_title = 'NEW IN';
+data.settings.best_sellers_eora_macro_3_tag = 'new-in';
+data.settings.best_sellers_eora_macro_3_link = '/best-sellers1/?bs_filters=%7B%22bs_new%22%3A%221%22%7D';
 const tagCases = [['novo'], ['renovo'], [' NOVO '], [], ['novos'], [{tag: ' Novo '}]];
 data.category_products.forEach((product, i) => { product.tags = product.tags.concat(tagCases[i]); });
 const feed = Twig.twig({ref: 'snipplets/best-sellers/category-feed.tpl'}).render({...data, products: data.category_products, params: {bs_category_feed: '1'}, pages: {current: 1, is_last: true, next: ''}});
@@ -39,6 +43,13 @@ const html = '<!doctype html><html><head><meta name="viewport" content="width=de
             assert.deepEqual(await ids(), ['1', '3', '6'], 'browser history restores New in');
             await page.locator('[data-bs-reset]').click();
             assert.equal((await ids()).length, 6, 'reset clears New in');
+            await page.locator('[data-bs-category="3"]').click();
+            assert.deepEqual(await ids(), ['1', '3', '6'], 'visual NEW IN macro uses exact NOVO regardless of its configured tag');
+            await page.reload();
+            await page.waitForSelector('[data-bs-catalog-ready="1"]');
+            assert.deepEqual(await ids(), ['1', '3', '6'], 'direct visual category URL restores NOVO filter');
+            await page.locator('[data-bs-reset]').click();
+            assert.equal((await ids()).length, 6, 'reset restores all Best Sellers');
             assert.deepEqual(errors, []);
             await page.close();
         }
