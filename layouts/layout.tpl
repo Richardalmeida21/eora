@@ -460,6 +460,7 @@
         {{back_to_admin}}
 
         {# Gift guide partial navigation revision 20261214-4. #}
+        {# Selly gift-wrap cart integration revision 20261214-1. #}
         {# Header = Advertising + Nav + Logo + Search + Ajax Cart; Gifts shortcut revision 20261211-1. #}
 
         {% snipplet "header/header.tpl" %}

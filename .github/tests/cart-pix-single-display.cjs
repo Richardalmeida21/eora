@@ -30,3 +30,20 @@ for (const [cartPage, showTotals, expected] of [[false, true, 1], [false, false,
         } finally { dom.window.close(); }
     });
 }
+
+for (const cartPage of [false,true]) for (const showTotals of [false,true]) {
+ test(`Selly gift-wrap mounts in ${cartPage ? 'cart page' : 'cart popup'} with totals ${showTotals}`,()=>{
+  const dom=new JSDOM('<form data-store="cart-form">'+render(cartPage,showTotals)+'</form>');
+  try {
+   const d=dom.window.document, form=d.querySelector('[data-store="cart-form"]');
+   const anchors=form.querySelectorAll('[data-store="cart-total"]');
+   assert.equal(anchors.length,1,'one stable native target for the third-party app');
+   const offer=d.createElement('div');offer.id='selly-wrap';offer.textContent='Caixa + Embalagem Presente Bolsas';
+   // Same insertion contract used by Selly, without replaying its external script.
+   const target=form.querySelector('[data-store="cart-total"]');target.parentNode.insertBefore(offer,target);
+   assert.equal(offer.closest('[hidden]'),null,'the offer must not inherit hidden totals');
+   assert.equal(offer.nextElementSibling,target);
+   assert.equal(form.querySelector('[name="go_to_checkout"]').getAttribute('type'),'submit');
+  } finally {dom.window.close();}
+ });
+}

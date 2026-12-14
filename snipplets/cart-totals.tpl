@@ -183,6 +183,12 @@
   {% include "snipplets/shipping/cart-fulfillment.tpl" %}
 {% endif %}
   
+    {# Selly inserts its gift-wrap offer before this native cart-total hook.
+       Keep the hook even when the merchant hides the standard totals. #}
+    {% if not settings.show_price_and_subprice %}
+      <div data-store="cart-total" class="eora-cart-app-anchor" hidden aria-hidden="true"></div>
+    {% endif %}
+
     {# Cart page and popup total #}
 
     {% if settings.show_price_and_subprice %}
