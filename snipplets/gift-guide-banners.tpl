@@ -1,9 +1,9 @@
 
 <section class="gift-guide-section pb-5" style="background: #fff;">
-    
+
     {# --- HERO SLIDER SECTION --- #}
     <div class="gift-guide-hero-container my-4">
-        
+
         {# --- Desktop Slider --- #}
         <div class="d-none d-md-block">
             <div class="swiper-container js-gift-hero-desktop" style="overflow: hidden;">
@@ -79,10 +79,10 @@
 
     {# --- BANNERS CAROUSEL SECTION --- #}
     <div class="container">
-        
+
         {% set current_page_url = category.url %}
         {% set is_subcategory = false %}
-        
+
         {% for banner in settings.gift_guide_banners %}
             {% if banner.link and banner.link in current_page_url %}
                 {% set is_subcategory = true %}
@@ -97,50 +97,18 @@
         <div class="{% if settings.gift_guide_banners_mobile_active %}d-none d-md-block{% endif %} position-relative px-md-5">
             <div class="swiper-container js-gift-banners-desktop" style="overflow: hidden; padding-bottom: 40px; min-height: 200px;">
                 <div class="swiper-wrapper">
-                    {# 1. Render Active Banner First #}
                     {% for banner in settings.gift_guide_banners %}
-                        {% set is_active_banner = current_page_url and banner.link and banner.link in current_page_url %}
-                        {% if is_active_banner %}
-                            <div class="swiper-slide">
-                                <a href="{{ banner.link }}" class="text-decoration-none">
-                                    <div class="gift-card text-center is-selected">
-                                        <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio: 1/1; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center;">
-                                            {% if banner.image %}
-                                                <img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit: cover; display: block;" alt="{{ banner.title }}">
-                                            {% else %}
-                                                <span style="font-size: 24px; color: #000; font-weight: bold; letter-spacing: 2px;">{{ banner.title }}</span>
-                                            {% endif %}
-                                        </div>
-                                        {% if banner.title %}
-                                            <h3 class="h6 text-uppercase font-weight-bold text-primary" style="letter-spacing: 2px;">{{ banner.title }}</h3>
-                                        {% endif %}
+                        {% set is_active_banner = banner.link and (banner.link | split('?') | first | trim('/') | split('/') | last) == (current_page_url | trim('/') | split('/') | last) %}
+                        <div class="swiper-slide">
+                            <a href="{{ banner.link }}" data-gift-select class="text-decoration-none" {% if is_active_banner %}aria-current="true"{% endif %}>
+                                <div class="gift-card text-center{% if is_active_banner %} is-selected{% endif %}">
+                                    <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio:1/1;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+                                        {% if banner.image %}<img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit:cover;display:block;" alt="{{ banner.title }}">{% else %}<span>{{ banner.title }}</span>{% endif %}
                                     </div>
-                                </a>
-                            </div>
-                        {% endif %}
-                    {% endfor %}
-
-                    {# 2. Render Other Banners #}
-                    {% for banner in settings.gift_guide_banners %}
-                        {% set is_active_banner = current_page_url and banner.link and banner.link in current_page_url %}
-                        {% if not is_active_banner %}
-                            <div class="swiper-slide">
-                                <a href="{{ banner.link }}" class="text-decoration-none">
-                                    <div class="gift-card text-center">
-                                        <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio: 1/1; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center;">
-                                            {% if banner.image %}
-                                                <img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit: cover; display: block;" alt="{{ banner.title }}">
-                                            {% else %}
-                                                <span style="font-size: 24px; color: #000; font-weight: bold; letter-spacing: 2px;">{{ banner.title }}</span>
-                                            {% endif %}
-                                        </div>
-                                        {% if banner.title %}
-                                            <h3 class="h6 text-uppercase font-weight-bold text-dark" style="letter-spacing: 2px;">{{ banner.title }}</h3>
-                                        {% endif %}
-                                    </div>
-                                </a>
-                            </div>
-                        {% endif %}
+                                    <h3 class="h6 text-uppercase font-weight-bold text-dark" style="letter-spacing:2px;">{{ banner.title }}</h3>
+                                </div>
+                            </a>
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="swiper-pagination"></div>
@@ -159,50 +127,18 @@
         <div class="d-block d-md-none position-relative px-4">
             <div class="swiper-container js-gift-banners-mobile" style="overflow: hidden; padding-bottom: 40px; min-height: 150px;">
                 <div class="swiper-wrapper">
-                    {# 1. Render Active Banner First #}
                     {% for banner in settings.gift_guide_banners_mobile %}
-                        {% set is_active_banner = current_page_url and banner.link and banner.link in current_page_url %}
-                        {% if is_active_banner %}
-                            <div class="swiper-slide">
-                                <a href="{{ banner.link }}" class="text-decoration-none">
-                                    <div class="gift-card text-center is-selected">
-                                        <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio: 1/1; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center;">
-                                            {% if banner.image %}
-                                                <img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit: cover; display: block;" alt="{{ banner.title }}">
-                                            {% else %}
-                                                <span style="font-size: 24px; color: #000; font-weight: bold; letter-spacing: 2px;">{{ banner.title }}</span>
-                                            {% endif %}
-                                        </div>
-                                        {% if banner.title %}
-                                            <h3 class="h6 text-uppercase font-weight-bold text-primary" style="letter-spacing: 2px;">{{ banner.title }}</h3>
-                                        {% endif %}
+                        {% set is_active_banner = banner.link and (banner.link | split('?') | first | trim('/') | split('/') | last) == (current_page_url | trim('/') | split('/') | last) %}
+                        <div class="swiper-slide">
+                            <a href="{{ banner.link }}" data-gift-select class="text-decoration-none" {% if is_active_banner %}aria-current="true"{% endif %}>
+                                <div class="gift-card text-center{% if is_active_banner %} is-selected{% endif %}">
+                                    <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio:1/1;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+                                        {% if banner.image %}<img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit:cover;display:block;" alt="{{ banner.title }}">{% else %}<span>{{ banner.title }}</span>{% endif %}
                                     </div>
-                                </a>
-                            </div>
-                        {% endif %}
-                    {% endfor %}
-
-                    {# 2. Render Other Banners #}
-                    {% for banner in settings.gift_guide_banners_mobile %}
-                        {% set is_active_banner = current_page_url and banner.link and banner.link in current_page_url %}
-                        {% if not is_active_banner %}
-                            <div class="swiper-slide">
-                                <a href="{{ banner.link }}" class="text-decoration-none">
-                                    <div class="gift-card text-center">
-                                        <div class="gift-image-wrapper mb-3 position-relative" style="aspect-ratio: 1/1; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center;">
-                                            {% if banner.image %}
-                                                <img src="{{ banner.image | static_url }}" class="w-100 h-100" style="object-fit: cover; display: block;" alt="{{ banner.title }}">
-                                            {% else %}
-                                                <span style="font-size: 24px; color: #000; font-weight: bold; letter-spacing: 2px;">{{ banner.title }}</span>
-                                            {% endif %}
-                                        </div>
-                                        {% if banner.title %}
-                                            <h3 class="h6 text-uppercase font-weight-bold text-dark" style="letter-spacing: 2px;">{{ banner.title }}</h3>
-                                        {% endif %}
-                                    </div>
-                                </a>
-                            </div>
-                        {% endif %}
+                                    <h3 class="h6 text-uppercase font-weight-bold text-dark" style="letter-spacing:2px;">{{ banner.title }}</h3>
+                                </div>
+                            </a>
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="swiper-pagination"></div>
@@ -240,19 +176,19 @@
         {% endif %}
 
     </div>
-    
+
     <style>
-        .gift-image-wrapper {
-            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        .gift-guide-section .gift-image-wrapper {
+            transition: border-color 0.12s ease;
             border: 1px solid transparent;
         }
         .gift-card:hover .gift-image-wrapper {
-            transform: scale(1.05);
+            transform: none;
             border-color: #000;
         }
         .gift-card.is-selected .gift-image-wrapper {
             border: 3px solid #000;
-            transform: scale(1.02);
+            transform: none;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
         .gift-card.is-selected h3 {
@@ -344,6 +280,9 @@
         }
     </style>
 
+    <div class="gift-selection-status" role="status" aria-live="polite" data-gift-status></div>
+    <link rel="stylesheet" href="{{ 'css/gift-guide-navigation.css' | static_url }}?v=20261214-1">
+    <script src="{{ 'js/gift-guide-navigation.js' | static_url }}?v=20261214-1" defer></script>
     {# Initialize Swiper #}
     <script>
         function initGiftGuideSwipers() {
@@ -354,7 +293,7 @@
             }
 
             console.log('Initializing Gift Guide Swipers');
-            
+
             // Helper to safely init swiper
             var initSwiper = function(selector, options) {
                 var el = document.querySelector(selector);
@@ -375,7 +314,7 @@
             var configureHeroSlider = function(selector) {
                 var el = document.querySelector(selector);
                 if (!el) return;
-                
+
                 var slideCount = el.querySelectorAll('.swiper-slide').length;
                 var hasMultipleSlides = slideCount > 1;
 
@@ -384,7 +323,7 @@
                     observer: true,
                     observeParents: true,
                     pagination: {
-                        el: '.swiper-pagination',
+                        el: el.querySelector('.swiper-pagination'),
                         clickable: true,
                     },
                     navigation: {
@@ -414,6 +353,10 @@
 
             // Banners Carousel
             initSwiper('.js-gift-banners-desktop', {
+                threshold: 12,
+                preventClicks: false,
+                preventClicksPropagation: false,
+                touchStartPreventDefault: false,
                 slidesPerView: 1.2,
                 spaceBetween: 15,
                 loop: false,
@@ -426,7 +369,7 @@
                     prevEl: '.js-gift-banners-prev',
                 },
                 pagination: {
-                    el: '.swiper-pagination',
+                    el: document.querySelector('.js-gift-banners-desktop .swiper-pagination'),
                     clickable: true,
                 },
                 breakpoints: {
@@ -446,6 +389,10 @@
             });
 
             initSwiper('.js-gift-banners-mobile', {
+                threshold: 12,
+                preventClicks: false,
+                preventClicksPropagation: false,
+                touchStartPreventDefault: false,
                 slidesPerView: 1.2,
                 spaceBetween: 15,
                 loop: true,
@@ -458,7 +405,7 @@
                     prevEl: '.js-gift-banners-mobile-prev',
                 },
                 pagination: {
-                    el: '.swiper-pagination',
+                    el: document.querySelector('.js-gift-banners-mobile .swiper-pagination'),
                     clickable: true,
                 },
                 breakpoints: {
@@ -476,7 +423,7 @@
         } else {
             document.addEventListener("DOMContentLoaded", initGiftGuideSwipers);
         }
-        
+
         // Backup trigger for Nuvemshop environment
         if (typeof LS !== 'undefined' && LS.ready) {
             LS.ready.then(initGiftGuideSwipers);

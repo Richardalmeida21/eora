@@ -1,3 +1,8 @@
+{% set is_gift_guide = 'gift-guide' in category.url or 'presenteaveis-eora' in category.url %}
+{% for gift_banner in settings.gift_guide_banners %}
+    {% if gift_banner.link and (gift_banner.link | split('?') | first | trim('/') | split('/') | last) == (category.url | trim('/') | split('/') | last) %}{% set is_gift_guide = true %}{% endif %}
+{% endfor %}
+
 {% set has_filters_available = products and has_filters_enabled and (filter_categories is not empty or product_filters is not empty) %}
 
 {# Only remove this if you want to take away the theme onboarding advices #}
@@ -5,6 +10,8 @@
 
 {% if params.be_category_feed == '1' or params.oe_category_feed == '1' or params.bs_category_feed == '1' %}
 	{% paginate by 24 %}
+{% elseif is_gift_guide %}
+	{% paginate by 48 %}
 {% elseif settings.pagination == 'infinite' %}
 	{% paginate by 12 %}
 {% else %}
@@ -19,18 +26,20 @@
     {% include 'snipplets/best-sellers/category-feed.tpl' %}
 {% else %}
 
-{% if not show_help %}
+{% if not show_help or is_gift_guide %}
 
 {% set category_banner = (category.images is not empty) or ("banner-products.jpg" | has_custom_image) %}
 {% set has_category_description_without_banner = not category_banner and category.description %}
 
-{% set is_gift_guide = 'gift-guide' in category.url or 'presenteaveis-eora' in category.url %}
+
 
 {% if is_gift_guide %}
 	{% include 'snipplets/gift-guide-banners.tpl' %}
 {% elseif category_banner %}
 	{% include 'snipplets/category-banner.tpl' %}
 {% endif %}
+
+{% if is_gift_guide %}<div data-gift-results data-gift-title="{{ category.name | escape }}">{% endif %}
 
 {# Mensagens Personalizadas usando Descrição dos Banners (Versão Segura sem break) #}
 {% if is_gift_guide %}
@@ -299,7 +308,11 @@
 						{% set pagination_type_val = false %}
 					{% endif %}
 
-					{% include "snipplets/grid/pagination.tpl" with {infinite_scroll: pagination_type_val} %}
+                    {% if is_gift_guide %}
+                        {% if pages.next %}<div class="text-center my-4"><a href="{{ pages.next }}" data-gift-more class="btn btn-default">Mostrar mais produtos</a></div>{% endif %}
+                    {% else %}
+                        {% include "snipplets/grid/pagination.tpl" with {infinite_scroll: pagination_type_val} %}
+                    {% endif %}
 				{% else %}
 					<div class="font-big py-5 text-center" data-component="filter.message">
 						{{(has_filters_enabled ? "No tenemos resultados para tu búsqueda. Por favor, intentá con otros filtros." : "Próximamente") | translate}}
@@ -309,6 +322,7 @@
 		</div>
 	</div>
 </section>
+{% if is_gift_guide %}</div>{% endif %}
 {% elseif show_help %}
 	{# Category Placeholder #}
 	{% include 'snipplets/defaults/show_help_category.tpl' %}

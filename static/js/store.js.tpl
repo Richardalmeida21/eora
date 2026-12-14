@@ -3153,7 +3153,12 @@ DOMContentLoaded.addEventOrExecute(() => {
 
 	{% endif %}
 
-    {% if settings.pagination == 'infinite' and (template == 'category' or template == 'search') %}
+{% set is_gift_guide = 'gift-guide' in category.url or 'presenteaveis-eora' in category.url %}
+{% for gift_banner in settings.gift_guide_banners %}
+    {% if gift_banner.link and (gift_banner.link | split('?') | first | trim('/') | split('/') | last) == (category.url | trim('/') | split('/') | last) %}{% set is_gift_guide = true %}{% endif %}
+{% endfor %}
+
+    {% if settings.pagination == 'infinite' and (template == 'category' or template == 'search') and not is_gift_guide %}
 
         !function() {
 
