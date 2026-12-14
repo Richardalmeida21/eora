@@ -11,6 +11,8 @@
     function urlOf(value) { var u = new URL(value, location.href); u.searchParams.delete('eora_gift_fragment'); return u; }
     function pathOf(value) { return urlOf(value).pathname.replace(/\/+$/, ''); }
     function links() { return Array.from(guide.querySelectorAll(linkSelector)); }
+    // Resolve merchant relative links once: pushState must never change their destination.
+    links().forEach(function (a) { a.href = new URL(a.getAttribute('href'), location.origin + rootPath + '/').href; });
     function allowed(value) {
         var u = urlOf(value), p = pathOf(value);
         return u.origin === location.origin && (p === rootPath || links().some(function (a) { return pathOf(a.href) === p; }));

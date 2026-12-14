@@ -59,3 +59,15 @@ test('banners render in merchant order with one selected destination including t
  const html=Twig.twig({data:fs.readFileSync(path.join(root,'snipplets/gift-guide-banners.tpl'),'utf8'),rethrow:true}).render({...context({settings:{gift_guide_banners:banners}}),category:{url:'/ate-1800'}});
  const dom=new JSDOM(html), links=[...dom.window.document.querySelectorAll('[data-gift-select]')];assert.deepEqual(links.map(a=>a.textContent.trim()),['a','ate-1800','b']);assert.equal(links[1].getAttribute('aria-current'),'true');dom.window.close();
 });
+
+test('relative merchant links keep their original category destination after pushState',async()=>{
+ const f=fixture();
+ // A fresh page starts with one relative destination, as in the live settings.
+ f.dom.window.close();
+ const html='<section class="gift-guide-section"><a data-gift-select href="https://eora.test/ate-1800"><div class="gift-card"><h3>1800</h3></div></a><a data-gift-select href="classica"><div class="gift-card"><h3>Clássica</h3></div></a><div data-gift-status></div></section>'+result('initial');
+ const dom=new JSDOM(html,{url:base+'/presenteaveis-eora/',runScripts:'outside-only'}), w=dom.window;
+ w.navigator.connection={saveData:true};const urls=[];w.fetch=async url=>{urls.push(new URL(url).pathname);return {ok:true,url,text:async()=>result('loaded')}};
+ w.eval(source);const fire=selector=>w.document.querySelector(selector).dispatchEvent(new w.MouseEvent('click',{button:0,bubbles:true,cancelable:true}));
+ fire('[href="https://eora.test/ate-1800"]');await flush();fire('[href="https://eora.test/presenteaveis-eora/classica"]');await flush();
+ assert.deepEqual(urls,['/ate-1800','/presenteaveis-eora/classica']);assert.equal(w.location.pathname,'/presenteaveis-eora/classica');w.close();
+});
