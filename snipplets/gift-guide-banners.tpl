@@ -282,7 +282,7 @@
 
     <div class="gift-selection-status" role="status" aria-live="polite" data-gift-status></div>
     <link rel="stylesheet" href="{{ 'css/gift-guide-navigation.css' | static_url }}?v=20261214-1">
-    <script src="{{ 'js/gift-guide-navigation.js' | static_url }}?v=20261214-1" defer></script>
+    <script src="{{ 'js/gift-guide-navigation.js' | static_url }}?v=20261214-2" defer></script>
     {# Initialize Swiper #}
     <script>
         function initGiftGuideSwipers() {

@@ -8,7 +8,7 @@
     var status = guide.querySelector('[data-gift-status]');
     var initialIntro = guide.querySelector('.gift-guide-intro');
     var rootPath = location.pathname.indexOf('/gift-guide') === 0 ? '/gift-guide' : '/presenteaveis-eora';
-    function urlOf(value) { return new URL(value, location.href); }
+    function urlOf(value) { var u = new URL(value, location.href); u.searchParams.delete('eora_gift_fragment'); return u; }
     function pathOf(value) { return urlOf(value).pathname.replace(/\/+$/, ''); }
     function links() { return Array.from(guide.querySelectorAll(linkSelector)); }
     function allowed(value) {
@@ -46,7 +46,8 @@
         if (!force && item && Date.now() - item.time < 15000) return Promise.resolve(item.data);
         if (inFlight.has(key)) return inFlight.get(key);
         var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 20000);
-        var pending = fetch(key, {credentials: 'same-origin', signal: controller.signal, headers: {'Accept': 'text/html'}, cache: 'no-cache'})
+        var fetchUrl = new URL(key); fetchUrl.searchParams.set('eora_gift_fragment', '1');
+        var pending = fetch(fetchUrl.href, {credentials: 'same-origin', signal: controller.signal, headers: {'Accept': 'text/html'}, cache: 'no-cache'})
             .then(function (response) {
                 if (!response.ok || (response.url && !allowed(response.url))) throw new Error('Category unavailable');
                 return response.text();

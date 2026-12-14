@@ -13,7 +13,7 @@ function fixture() {
  const banner = name => `<a data-gift-select href="/presenteaveis-eora/${name}"><div class="gift-card"><h3>${name}</h3></div></a>`;
  const dom = new JSDOM(`<title>Root</title><header id="stable-header"></header><section class="gift-guide-section">${['a','b','c'].map(banner).join('')}<div class="gift-guide-intro">Intro</div><div data-gift-status></div></section>${result('initial')}<script id="stable-script"></script>`,{url:base+'/presenteaveis-eora/',runScripts:'outside-only',pretendToBeVisual:true});
  const w = dom.window, calls=[], pending={}; w.navigator.connection={saveData:true};
- w.fetch = (url,opts) => {calls.push({url,opts});return new Promise((resolve,reject)=>{pending[url]={resolve: markup=>resolve({ok:true,url,text:async()=>markup}),reject};});};
+ w.fetch = (url,opts) => {assert.equal(new URL(url).searchParams.get('eora_gift_fragment'),'1'); var normalized = new URL(url); normalized.searchParams.delete('eora_gift_fragment'); url=normalized.href; calls.push({url,opts});return new Promise((resolve,reject)=>{pending[url]={resolve: markup=>resolve({ok:true,url,text:async()=>markup}),reject};});};
  w.eval(source);return {dom,w,d:w.document,calls,pending};
 }
 const click=(f,selector,opts={})=>{const event=new f.w.MouseEvent('click',{bubbles:true,cancelable:true,button:0,...opts});f.d.querySelector(selector).dispatchEvent(event);return event;};

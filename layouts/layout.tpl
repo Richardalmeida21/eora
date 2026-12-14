@@ -459,7 +459,7 @@
 
         {{back_to_admin}}
 
-        {# Gift guide partial navigation revision 20261214-1. #}
+        {# Gift guide partial navigation revision 20261214-2. #}
         {# Header = Advertising + Nav + Logo + Search + Ajax Cart; Gifts shortcut revision 20261211-1. #}
 
         {% snipplet "header/header.tpl" %}
