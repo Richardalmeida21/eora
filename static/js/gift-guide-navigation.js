@@ -9,7 +9,7 @@
     var initialIntro = guide.querySelector('.gift-guide-intro');
     var rootPath = location.pathname.indexOf('/gift-guide') === 0 ? '/gift-guide' : '/presenteaveis-eora';
     function urlOf(value) { var u = new URL(value, location.href); u.searchParams.delete('eora_gift_fragment'); return u; }
-    function pathOf(value) { return urlOf(value).pathname.replace(/\/+$/, ''); }
+    function pathOf(value) { return urlOf(value).pathname.replace(/\/+$/, '').replace(/\/page\/[1-9]\d*$/, ''); }
     function links() { return Array.from(guide.querySelectorAll(linkSelector)); }
     // Resolve merchant relative links once: pushState must never change their destination.
     links().forEach(function (a) { a.href = new URL(a.getAttribute('href'), location.origin + rootPath + '/').href; });

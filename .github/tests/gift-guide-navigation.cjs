@@ -45,8 +45,8 @@ test('failed requests retain current products, restore selection and allow one-c
  assert.equal(f.d.querySelector('[data-name]').dataset.name,'initial');assert.equal(f.w.location.pathname,'/presenteaveis-eora/');click(f,'[data-gift-status] button');assert.equal(f.calls.length,2);f.pending[base+'/presenteaveis-eora/a'].resolve(result('a'));await flush();assert.equal(f.d.querySelector('[data-name]').dataset.name,'a');f.dom.window.close();
 });
 test('pagination appends native cards, sorting replaces grid, and popstate restores a selection',async()=>{
- const f=fixture();click(f,'a[href$="/a"]');f.pending[base+'/presenteaveis-eora/a'].resolve(result('a','2','/presenteaveis-eora/a?page=2'));await flush();
- click(f,'[data-gift-more]');f.pending[base+'/presenteaveis-eora/a?page=2'].resolve(result('page2'));await flush();assert.equal(f.d.querySelectorAll('[data-name]').length,2);assert.equal(f.d.querySelector('[data-gift-more]'),null);
+ const f=fixture();click(f,'a[href$="/a"]');f.pending[base+'/presenteaveis-eora/a'].resolve(result('a','2','/presenteaveis-eora/a/page/2/'));await flush();
+ click(f,'[data-gift-more]');f.pending[base+'/presenteaveis-eora/a/page/2/'].resolve(result('page2'));await flush();assert.equal(f.d.querySelectorAll('[data-name]').length,2);assert.equal(f.d.querySelector('[data-gift-more]'),null);
  click(f,'.sort-dropdown__toggle');assert.ok(f.d.querySelector('.js-sort').classList.contains('is-open'));click(f,'[data-sort]');f.pending[base+'/presenteaveis-eora/a?sort_by=price-ascending'].resolve(result('sorted'));await flush();assert.equal(f.d.querySelectorAll('[data-name]').length,1);
  f.w.history.replaceState({},'','/presenteaveis-eora/a');f.w.dispatchEvent(new f.w.PopStateEvent('popstate'));await flush();assert.equal(f.d.querySelector('[data-name]').dataset.name,'a');f.dom.window.close();
 });
