@@ -28,7 +28,10 @@
                 {% set macro_description = attribute(settings, prefix ~ '_description') %}
                 {% if attribute(settings, prefix ~ '_enabled') and macro_tag and (macro_image | has_custom_image) %}
                     {% set macro_url = attribute(settings, prefix ~ '_link') | default('?bs_category=' ~ i) %}
-                    <a class="bs-macro" href="{{ macro_url | escape }}" data-bs-category="{{ i }}" data-bs-tag="{{ macro_tag | escape }}" data-bs-order="{{ attribute(settings, prefix ~ '_order') | default(i) | escape }}" aria-expanded="false"{% if macro_description %} aria-controls="bs-description-{{ i }} bs-mobile-description"{% endif %}>
+                    {# New In always uses the same exact NOVO tag as the checkbox and menu. #}
+                    {% set macro_is_new = (macro_title | trim | lower) in ['new in', 'new-in', 'lançamentos', 'lancamentos'] or (macro_tag | trim | lower) in ['new in', 'new-in', 'novo'] or 'bs_new%22%3A%221%22' in macro_url %}
+                    {% set macro_filter_tag = macro_is_new ? 'novo' : macro_tag %}
+                    <a class="bs-macro" href="{{ macro_url | escape }}" data-bs-category="{{ i }}" data-bs-tag="{{ macro_filter_tag | escape }}" data-bs-order="{{ attribute(settings, prefix ~ '_order') | default(i) | escape }}" aria-expanded="false"{% if macro_description %} aria-controls="bs-description-{{ i }} bs-mobile-description"{% endif %}>
                         <span class="bs-macro__selection">
                             <picture>
                                 {% if macro_mobile_image | has_custom_image %}
