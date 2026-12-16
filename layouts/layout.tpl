@@ -475,7 +475,7 @@
             <script>{% include 'static/js/product-whatsapp.js.tpl' %}</script>
             <script>{% include 'static/js/product-description-image-links.js.tpl' %}</script>
             <script>{% include 'static/js/product-image-quality.js.tpl' %}</script>
-            {# Delivery notice below product actions, revision 20261211-2. #}
+            {# Delivery notice below product actions, Christmas copy revision 20261216-1. #}
             <script>{% include 'static/js/product-delivery-notice.js.tpl' %}</script>
         {% endif %}
 

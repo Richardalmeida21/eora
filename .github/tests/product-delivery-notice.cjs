@@ -24,8 +24,11 @@ test('native product has one red notice below all product actions, without chang
     assert.equal(notice.nextElementSibling, null);
     assert.equal(d.querySelector('.price-container').nextElementSibling.className, 'product-description-short');
     assert.deepEqual([...notice.querySelectorAll('p')].map(p => p.textContent), [
-        'Recomendamos realizar seu pedido até 15/12 para recebê-lo a tempo das festas. Após essa data, devido à alta demanda logística do período, os prazos de entrega poderão sofrer alterações. Para a Grande São Paulo, continuaremos disponibilizando a opção de entrega expressa.',
-        'Consulte as opções e os prazos de entrega para o seu CEP.'
+        'Ainda chega no Natal',
+        '· SP e Grande SP: motoboy no mesmo dia, grátis',
+        '· Sul e Sudeste: Sedex Expresso',
+        '· Retirada no showroom',
+        'Até 23/12. Confira o prazo pelo CEP.'
     ]);
     assert.equal(d.querySelector('input').value, '42');
     assert.equal(d.querySelector('#related .eora-holiday-delivery-notice'), null);

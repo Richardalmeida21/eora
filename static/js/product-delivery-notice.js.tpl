@@ -3,8 +3,11 @@
     'use strict';
     var noticeClass = 'eora-holiday-delivery-notice';
     var paragraphs = [
-        'Recomendamos realizar seu pedido até 15/12 para recebê-lo a tempo das festas. Após essa data, devido à alta demanda logística do período, os prazos de entrega poderão sofrer alterações. Para a Grande São Paulo, continuaremos disponibilizando a opção de entrega expressa.',
-        'Consulte as opções e os prazos de entrega para o seu CEP.'
+        'Ainda chega no Natal',
+        '· SP e Grande SP: motoboy no mesmo dia, grátis',
+        '· Sul e Sudeste: Sedex Expresso',
+        '· Retirada no showroom',
+        'Até 23/12. Confira o prazo pelo CEP.'
     ];
 
     function update() {
